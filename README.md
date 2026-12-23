@@ -69,7 +69,8 @@ URL `/id/…`, `/en/…`, `/ar/…`. Terjemahan Indonesia ada di `src/app/core/s
 - `npm run build` membuat `dist/singgah/browser/{id,en,ar}/index.html` dengan meta per bahasa, dan `sitemap.xml` (halaman publik + semua hotel × 3 bahasa). OG image: `public/og-image-{id,en,ar}.jpg` (1200×630).
 - Halaman privat (`/checkout`, `/bookings`, `/wishlist`) dan 404 bertanda `noindex`. Server statis tetap menjawab 404 dengan status 200.
 - Domain tertulis di `src/index.html`, `src/app/app.ts`, `scripts/lang-index.mjs`, `public/robots.txt`.
-- Server harus melayani fallback SPA per bahasa dan sebaiknya mengaktifkan gzip/brotli. Contoh nginx:
+- Vercel: `vercel.json` sudah mengatur build (`npm run build`, output `dist/singgah/browser`), fallback SPA per bahasa (`/id/*`, `/en/*`, `/ar/*` ke index bahasa masing-masing, path tanpa awalan ke `/id`), cache panjang untuk berkas ber-hash, dan header keamanan dasar. DNS: CNAME `singgah` ke nilai yang diberikan Vercel.
+- Server lain harus melayani fallback SPA per bahasa dan sebaiknya mengaktifkan gzip/brotli. Contoh nginx:
 
 ```nginx
 location /id/ { try_files $uri /id/index.html; }
