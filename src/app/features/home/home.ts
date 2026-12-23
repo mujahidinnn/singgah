@@ -47,7 +47,7 @@ export default class Home {
 
   protected readonly services = [
     { route: '/transfers', icon: 'taxi', en: 'Airport taxi', ar: 'تاكسي المطار', id: 'Taksi bandara', den: 'Fixed price, free waiting', dar: 'سعر ثابت وانتظار مجاني', did: 'Harga tetap, gratis tunggu' },
-    { route: '/transfers', icon: 'building', en: 'Hotel taxi', ar: 'تاكسي الفندق', id: 'Taksi hotel', den: 'Ride or hire by the hour', dar: 'مشوار أو بالساعة', did: 'Antar atau sewa per jam' },
+    { route: '/transfers', icon: 'taxi', en: 'Hotel taxi', ar: 'تاكسي الفندق', id: 'Taksi hotel', den: 'Ride or hire by the hour', dar: 'مشوار أو بالساعة', did: 'Antar atau sewa per jam' },
     { route: '/tours', icon: 'package', en: 'Tour packages', ar: 'باقات الرحلات', id: 'Paket wisata', den: 'Hotel, transfer and guide', dar: 'فندق ونقل ومرشد', did: 'Hotel, antar-jemput, pemandu' },
     { route: '/car-rental', icon: 'car', en: 'Car rental', ar: 'تأجير السيارات', id: 'Sewa mobil', den: 'Airport and city pick-up', dar: 'استلام من المطار والمدينة', did: 'Ambil di bandara atau kota' },
   ] as const;
