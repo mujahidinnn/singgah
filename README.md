@@ -5,6 +5,16 @@ Angular 22 (standalone, signals) + Tailwind CSS 3. Semua data fiktif.
 
 Domain produksi: <https://singgah.mujahidin.my.id>
 
+## Tampilan
+
+| Beranda | Hasil hotel |
+|---|---|
+| ![Beranda](docs/screenshots/beranda.jpg) | ![Hasil hotel](docs/screenshots/hasil-hotel.jpg) |
+| **Pesanan Saya** | **E-tiket** |
+| ![Pesanan Saya](docs/screenshots/pesanan.jpg) | ![E-tiket](docs/screenshots/e-tiket.jpg) |
+
+<p align="center"><img src="docs/screenshots/e-tiket-mobile.jpg" alt="E-tiket di ponsel" width="260"></p>
+
 ## Menjalankan
 
 Butuh Node `^24.15.0` dan npm 11 (`nvm use` membaca `.nvmrc`).
