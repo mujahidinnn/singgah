@@ -14,7 +14,7 @@ let uid = 0;
   template: `
     <button #btn type="button" class="flex w-full items-center justify-between gap-2 text-start disabled:cursor-not-allowed disabled:opacity-50"
       [class]="variant() === 'field' ? 'field' : variant() === 'compact' ? 'rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm hover:border-brand' : 'min-h-11 rounded-xl px-2 py-2 font-semibold hover:bg-brand-50'"
-      aria-haspopup="listbox" [attr.aria-activedescendant]="isOpen() ? id + '-' + active() : null" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="isOpen() ? id : null" [attr.aria-label]="label() || null" [disabled]="disabled()" (click)="toggle()">
+      aria-haspopup="listbox" [attr.aria-activedescendant]="isOpen() ? id + '-' + active() : null" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="isOpen() ? id : null" [attr.aria-label]="buttonLabel()" [disabled]="disabled()" (click)="toggle()">
       <span class="min-w-0 flex-1 truncate" [class.text-slate-400]="!current()">{{ display() || current()?.label || placeholder() }}</span>
       <app-icon name="down" class="h-4 w-4 text-slate-500 transition" [class.rotate-180]="isOpen()" />
     </button>
@@ -53,6 +53,10 @@ export class Select {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private typed = '';
   private typedAt = 0;
+  protected readonly buttonLabel = computed(() => {
+    const shown = this.display() || this.current()?.label || '';
+    return this.label() ? (shown ? `${this.label()}: ${shown}` : this.label()) : null;
+  });
   protected readonly current = computed(() => this.options().find((o) => o.value === this.value()));
 
   protected toggle() {

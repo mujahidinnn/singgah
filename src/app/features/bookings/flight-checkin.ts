@@ -48,7 +48,7 @@ const hash = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >
         @if (!open()) {
           <button type="button" class="btn-primary mt-3 w-full print:hidden sm:w-auto" (click)="start()">{{ i18n.x('Check in online and pick seats', 'تسجيل الوصول واختيار المقاعد', 'Check-in online dan pilih kursi') }}</button>
         } @else {
-          <div class="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 print:hidden" role="group" [attr.aria-label]="i18n.x('Choose seats', 'اختر المقاعد', 'Pilih kursi')">
+          <div [id]="'seats-' + leg()" tabindex="-1" class="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 outline-none print:hidden" role="group" [attr.aria-label]="i18n.x('Choose seats', 'اختر المقاعد', 'Pilih kursi')">
             <p class="text-sm font-bold">{{ i18n.x('Choose seats', 'اختر المقاعد', 'Pilih kursi') }} ({{ picked().length }}/{{ pax() }})</p>
             <p class="text-xs text-slate-600">{{ i18n.x('Tap a seat to select it; the oldest pick is replaced when you choose more than the number of passengers.', 'اضغط على مقعد لاختياره.', 'Ketuk kursi untuk memilih; pilihan paling lama diganti bila melebihi jumlah penumpang.') }}</p>
             <div class="mt-2 overflow-x-auto" dir="ltr">
@@ -90,7 +90,11 @@ export class FlightCheckin {
   private readonly own = computed(() => this.flight()?.seats ?? []);
 
   protected taken = (id: string) => !this.own().includes(id) && hash(`${this.booking().code}${this.leg()}${id}`) % 4 === 0;
-  protected start() { this.picked.set([...this.own()]); this.open.set(true); }
+  protected start() {
+    this.picked.set([...this.own()]);
+    this.open.set(true);
+    setTimeout(() => document.getElementById('seats-' + this.leg())?.focus(), 0);
+  }
   protected toggle(id: string) {
     this.picked.update((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-this.pax())));
   }

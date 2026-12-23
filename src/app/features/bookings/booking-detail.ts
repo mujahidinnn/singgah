@@ -211,7 +211,7 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
           </section>
         </div>
         @if (confirming()) {
-          <div class="mt-5 rounded-2xl border border-red-200 bg-white p-5 shadow-card print:hidden" role="alertdialog" aria-labelledby="cancel-title">
+          <div class="mt-5 rounded-2xl border border-red-200 bg-white p-5 shadow-card print:hidden" id="cancel-panel" tabindex="-1" role="alertdialog" aria-labelledby="cancel-title">
             <h2 id="cancel-title" class="font-extrabold text-red-700">{{ i18n.x('Cancel this booking?', 'إلغاء هذا الحجز؟', 'Batalkan pesanan ini?') }}</h2>
             <p class="mt-1 text-sm text-slate-700">{{ refund() ? i18n.x('You will get a refund of', 'ستسترد مبلغ', 'Kamu akan menerima refund sebesar') + ' ' + (refund() | price) + '.' : i18n.x('This booking is non-refundable: you will not get your money back.', 'هذا الحجز غير قابل للاسترداد: لن تستعيد أموالك.', 'Pesanan ini tidak dapat direfund: uang tidak dikembalikan.') }}</p>
             <fieldset class="mt-4">
@@ -234,7 +234,7 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
           </div>
         }
         @if (moving()) {
-          <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950 print:hidden" role="dialog" [attr.aria-label]="i18n.x('Reschedule booking', 'تغيير موعد الحجز', 'Ubah jadwal pesanan')">
+          <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950 print:hidden" id="move-panel" tabindex="-1" role="dialog" [attr.aria-label]="i18n.x('Reschedule booking', 'تغيير موعد الحجز', 'Ubah jadwal pesanan')">
             <p class="font-extrabold">{{ i18n.x('Reschedule booking', 'تغيير موعد الحجز', 'Ubah jadwal pesanan') }}</p>
             <p class="mt-1 text-sm">{{ i18n.x('Pick a new start date; every date in this booking moves by the same number of days. You can change the schedule once.', 'اختر تاريخ بدء جديداً؛ تنتقل كل التواريخ بنفس عدد الأيام. يمكنك تغيير الموعد مرة واحدة.', 'Pilih tanggal mulai baru; semua tanggal di pesanan ikut bergeser sama jauh. Jadwal hanya bisa diubah sekali.') }}</p>
             <p class="mt-1 text-sm font-bold">{{ refund() ? i18n.x('Flexible rate: no change fee.', 'سعر مرن: بلا رسوم تغيير.', 'Tarif fleksibel: tanpa biaya ubah jadwal.') : i18n.x('Non-flexible rate: change fee 10% of the total', 'سعر غير مرن: رسوم التغيير 10% من الإجمالي', 'Tarif tidak fleksibel: biaya ubah jadwal 10% dari total') + ' (' + (fee(b) | price) + ').' }}</p>
@@ -336,15 +336,16 @@ export default class BookingDetail {
   protected readonly reasons = REASONS;
   protected readonly reason = signal('');
   protected readonly note = signal('');
-  protected open() { this.reason.set(''); this.note.set(''); this.moving.set(false); this.confirming.set(true); }
+  protected open() { this.reason.set(''); this.note.set(''); this.moving.set(false); this.confirming.set(true); this.focus('cancel-panel'); }
   protected readonly kind = computed(() => { const b = this.b(); return b ? kindOf(b) : KINDS.hotel; });
   protected readonly heroBg = computed(() => (this.b()?.cancelledAt ? 'bg-slate-500' : this.kind().bg));
   protected readonly notice = signal('');
+  private focus(id: string) { setTimeout(() => document.getElementById(id)?.focus(), 0); }
   private flash(text: string) { this.notice.set(text); setTimeout(() => this.notice.set(''), 2500); }
   protected readonly minDate = isoDate(1);
   protected readonly moving = signal(false);
   protected readonly newDate = signal('');
-  protected openMove(b: Booking) { this.newDate.set(''); this.confirming.set(false); this.moving.set(true); }
+  protected openMove(b: Booking) { this.newDate.set(''); this.confirming.set(false); this.moving.set(true); this.focus('move-panel'); }
   protected fee = (b: Booking) => Math.round(b.total * 0.1);
   protected validDate = (b: Booking) => this.newDate() >= this.minDate && this.newDate() !== b.date;
   protected move(code: string) {

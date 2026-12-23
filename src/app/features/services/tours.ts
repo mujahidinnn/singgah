@@ -36,7 +36,7 @@ import { CurrencyConvertPipe } from '../../shared/pipes/currency-convert.pipe';
             <img [src]="t.image" alt="" loading="lazy" class="h-44 w-full bg-slate-200 object-cover" />
             <div class="flex flex-1 flex-col gap-3 p-4">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="text-lg font-extrabold">{{ i18n.pick(t.title) }}</h3>
+                <h2 class="text-lg font-extrabold">{{ i18n.pick(t.title) }}</h2>
                 <span class="shrink-0 rounded-lg bg-brand px-2 py-0.5 text-sm font-bold text-white">{{ t.rating }}</span>
               </div>
               <p class="text-sm font-semibold text-brand">{{ t.days }} {{ i18n.x('days', 'أيام', 'hari') }}{{ t.nights ? ' ' + t.nights + ' ' + i18n.x('nights', 'ليال', 'malam') : '' }}</p>

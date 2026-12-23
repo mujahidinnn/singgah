@@ -42,7 +42,7 @@ import { CurrencyConvertPipe } from '../../shared/pipes/currency-convert.pipe';
             <div class="flex items-center gap-3">
               <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl font-extrabold text-white" [style.background]="'linear-gradient(135deg,hsl(' + g.hue + ' 65% 38%),hsl(' + (g.hue + 40) + ' 70% 30%))'" aria-hidden="true">{{ initials(g) }}</span>
               <div class="min-w-0">
-                <h3 class="truncate text-lg font-extrabold">{{ g.name }}</h3>
+                <h2 class="truncate text-lg font-extrabold">{{ g.name }}</h2>
                 <p class="flex items-center gap-1 text-sm text-slate-500"><app-icon name="pin" class="h-4 w-4 text-brand" />{{ cityName(g) }} · {{ g.years }} {{ i18n.x('yrs', 'سنوات', 'thn') }}</p>
               </div>
               <span class="ms-auto flex shrink-0 items-center gap-1 rounded-lg bg-brand px-2 py-1 text-sm font-bold text-white"><app-icon name="star" class="h-3.5 w-3.5" [filled]="true" />{{ g.rating }}</span>

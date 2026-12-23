@@ -14,7 +14,7 @@ const ORDER = ['GA', 'QG', 'ID', 'JT', 'QZ', 'SV', 'XY', 'EK', 'MS', 'TK'];
 
 @Component({
   selector: 'app-airline-logo',
-  host: { class: 'inline-grid shrink-0 place-items-center rounded-lg text-white', '[style.background]': 'airline().color', '[class]': 'size()', role: 'img', '[attr.aria-label]': 'airline().name.en' },
+  host: { class: 'inline-grid shrink-0 place-items-center rounded-lg text-white', '[style.background]': 'tone()', '[class]': 'size()', role: 'img', '[attr.aria-label]': 'airline().name.en' },
   template: `
     <svg viewBox="0 0 24 24" class="aspect-square w-1/2" aria-hidden="true"><path [attr.d]="glyph()" fill="currentColor" fill-rule="evenodd" /></svg>
     <span class="-mt-0.5 text-[9px] font-extrabold leading-none tracking-wide">{{ airline().code }}</span>
@@ -24,5 +24,16 @@ const ORDER = ['GA', 'QG', 'ID', 'JT', 'QZ', 'SV', 'XY', 'EK', 'MS', 'TK'];
 export class AirlineLogo {
   readonly airline = input.required<Airline>();
   readonly size = input('h-10 w-10');
+  protected readonly tone = computed(() => {
+    const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const hex = this.airline().color.replace('#', '');
+    let rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (let n = 0; n < 8; n++) {
+      const [r, g, b] = rgb.map((c) => lin(c / 255));
+      if (1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5) break;
+      rgb = rgb.map((c) => Math.round(c * 0.9));
+    }
+    return `rgb(${rgb.join(',')})`;
+  });
   protected readonly glyph = computed(() => GLYPHS[ORDER.indexOf(this.airline().code) % GLYPHS.length] ?? GLYPHS[0]);
 }

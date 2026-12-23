@@ -28,7 +28,7 @@ const YOUNG_DRIVER_FEE = 30;
         <label class="grid gap-1 text-xs font-semibold text-slate-500 lg:col-span-4">{{ i18n.x('Pick-up location', 'مكان الاستلام') }}
           <app-select [options]="locationOpts()" [value]="pickup()" (valueChange)="pickup.set($any($event))" />
         </label>
-        <label class="grid gap-1 text-xs font-semibold text-slate-500 lg:col-span-4" [class.opacity-50]="!otherDrop()">{{ i18n.x('Return location', 'مكان التسليم') }}
+        <label class="grid gap-1 text-xs font-semibold text-slate-500 lg:col-span-4">{{ i18n.x('Return location', 'مكان التسليم') }}
           <app-select [disabled]="!otherDrop()" [options]="locationOpts()" [value]="otherDrop() ? dropoff() : pickup()" (valueChange)="dropoff.set($any($event))" />
         </label>
         <label class="flex items-end gap-2 pb-3 text-sm font-semibold lg:col-span-4">

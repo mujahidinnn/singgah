@@ -56,6 +56,10 @@ e2e/          tes Playwright (pesan -> tiket -> batal -> rekap, filter, ubah jad
 scripts/      lang-index.mjs (index per bahasa + sitemap)
 ```
 
+## Aksesibilitas
+
+Diperiksa otomatis dengan axe-core (WCAG 2.1 A/AA + best practice) di 22 halaman (id, en, ar) dan di keadaan dialog/panel terbuka: `npx playwright test e2e/a11y.spec.ts`. Isinya antara lain: nama aksesibel yang memuat teks yang terlihat, kontras 4,5:1, urutan heading, pengumuman judul halaman saat pindah rute, fokus berpindah ke panel/dialog yang dibuka, `aria-pressed`/`aria-current`/`aria-live` pada filter, langkah, dan hasil, serta tabel perbandingan dengan caption dan header bernama.
+
 ## Bahasa
 
 URL `/id/…`, `/en/…`, `/ar/…`. Terjemahan Indonesia ada di `src/app/core/services/id.ts`: `ID_DICT` (kunci kamus) dan `ID_TEXT` (teks inline dan data, dikunci dengan teks Inggris). Teks tanpa padanan jatuh ke Inggris. Teks inline: `i18n.x(en, ar, id?)`.

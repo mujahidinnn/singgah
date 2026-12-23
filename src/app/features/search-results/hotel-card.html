@@ -20,14 +20,14 @@
     @for (a of hotel().amenities.slice(0, 4); track a) { <li class="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-xs"><app-icon [name]="a" class="h-3.5 w-3.5 text-brand" />{{ $any('amenity.' + a) | t }}</li> }
     @if (hotel().amenities.length > 4) {
       <li class="relative">
-        <button type="button" dir="ltr" class="peer rounded-full bg-brand-50 px-2 py-1 text-xs font-bold text-brand hover:bg-brand-100" [attr.aria-label]="more()">+{{ hotel().amenities.length - 4 }}</button>
+        <button type="button" dir="ltr" class="peer rounded-full bg-brand-50 px-2 py-1 text-xs font-bold text-brand hover:bg-brand-100" [attr.aria-label]="'+' + (hotel().amenities.length - 4) + ': ' + more()">+{{ hotel().amenities.length - 4 }}</button>
         <span role="tooltip" class="pointer-events-none absolute bottom-full start-0 z-10 mb-2 hidden w-max max-w-56 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-lg peer-hover:block peer-focus:block">{{ more() }}</span>
       </li>
     }
   </ul>
   <p class="text-xs font-bold" [class]="freeCancel() ? 'text-success' : 'text-slate-500'">{{ (freeCancel() ? 'freeCancellation' : 'nonRefundable') | t }}</p>
   <label class="flex w-fit cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
-    <input type="checkbox" class="h-4 w-4 accent-brand" [checked]="comparing()" [disabled]="!comparing() && store.compare().length >= 3" (change)="store.toggleCompare(hotel().id)" />{{ i18n.x('Compare', 'قارن', 'Bandingkan') }}
+    <input type="checkbox" class="h-4 w-4 accent-brand" [attr.aria-label]="i18n.x('Compare', 'قارن', 'Bandingkan') + ' ' + i18n.pick(hotel().name)" [checked]="comparing()" [disabled]="!comparing() && store.compare().length >= 3" (change)="store.toggleCompare(hotel().id)" />{{ i18n.x('Compare', 'قارن', 'Bandingkan') }}
   </label>
 </div>
 

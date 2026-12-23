@@ -69,7 +69,7 @@ const CHILD_SEAT = 5;
           <li class="card grid gap-3 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
             <app-icon name="car" class="hidden h-12 w-12 rounded-xl bg-brand-50 p-2 text-brand sm:block" />
             <div>
-              <h3 class="text-lg font-extrabold">{{ i18n.pick(v.name) }}</h3>
+              <h2 class="text-lg font-extrabold">{{ i18n.pick(v.name) }}</h2>
               <ul class="mt-2 flex flex-wrap gap-2 text-xs">
                 <li class="rounded-full bg-slate-100 px-3 py-1">{{ i18n.x(v.seats + ' seats', v.seats + ' مقاعد', v.seats + ' kursi') }}</li>
                 <li class="rounded-full bg-slate-100 px-3 py-1">{{ i18n.x(v.bags + ' bags', v.bags + ' حقائب', v.bags + ' koper') }}</li>

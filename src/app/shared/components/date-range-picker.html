@@ -3,8 +3,8 @@
     <span class="block text-xs font-semibold text-slate-500">{{ startLabel() | t }}</span>
     <button type="button" class="field mt-1 flex items-center justify-between gap-1 !px-3 !py-[5px] text-start text-sm text-slate-900"
       [class]="isOpen() && picking() === 'start' ? '!border-brand ring-2 ring-brand-100' : ''"
-      aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" [attr.aria-label]="(startLabel() | t) + ': ' + fullText(start())" (click)="openAt('start')">
-      <span class="min-w-0 leading-tight"><span class="block truncate font-semibold">{{ text(start()) }}</span><span class="block truncate text-xs text-slate-500">{{ weekday(start()) }}</span></span><app-icon name="calendar" class="h-4 w-4 text-brand" />
+      aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" [attr.aria-label]="(startLabel() | t) + ': ' + text(start()) + ' ' + weekday(start())" (click)="openAt('start')">
+      <span class="min-w-0 leading-tight"><span class="block truncate font-semibold">{{ text(start()) }}</span>{{ ' ' }}<span class="block truncate text-xs text-slate-500">{{ weekday(start()) }}</span></span><app-icon name="calendar" class="h-4 w-4 text-brand" />
     </button>
   </div>
 
@@ -16,8 +16,8 @@
       }
       <button type="button" class="field mt-1 flex items-center justify-between gap-1 !px-3 !py-[5px] text-start text-sm text-slate-900"
         [class]="isOpen() && picking() === 'end' ? '!border-brand ring-2 ring-brand-100' : ''"
-        aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" [attr.aria-label]="(endLabel() | t) + ': ' + fullText(end())" (click)="openAt('end')">
-        <span class="min-w-0 leading-tight"><span class="block truncate font-semibold">{{ text(end()) }}</span><span class="block truncate text-xs text-slate-500">{{ weekday(end()) }}</span></span><app-icon name="calendar" class="h-4 w-4 text-brand" />
+        aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" [attr.aria-label]="(endLabel() | t) + ': ' + text(end()) + ' ' + weekday(end())" (click)="openAt('end')">
+        <span class="min-w-0 leading-tight"><span class="block truncate font-semibold">{{ text(end()) }}</span>{{ ' ' }}<span class="block truncate text-xs text-slate-500">{{ weekday(end()) }}</span></span><app-icon name="calendar" class="h-4 w-4 text-brand" />
       </button>
     </div>
   }

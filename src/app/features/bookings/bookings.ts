@@ -39,6 +39,7 @@ import { KINDS, kindOf } from './kinds';
           </ul>
         </section>
       }
+      <p class="sr-only" role="status" aria-live="polite">{{ shown().length }} {{ i18n.x('bookings shown', 'حجوزات معروضة', 'pesanan ditampilkan') }}</p>
       @if (store.bookings().length) {
         <div class="mb-4 space-y-2" role="group" [attr.aria-label]="i18n.x('Filter bookings', 'تصفية الحجوزات', 'Filter pesanan')">
           <div class="flex flex-wrap gap-2">
@@ -59,10 +60,10 @@ import { KINDS, kindOf } from './kinds';
       @let d = i18n.dateParts(b.date);
       @let upcoming = b.date >= today;
       <li><a [routerLink]="['/bookings', b.code]" class="flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-        <div class="relative flex w-20 shrink-0 sm:w-24 flex-col items-center justify-center gap-0.5 px-2 py-4 text-white" [class]="b.cancelledAt ? 'bg-slate-400' : style(b).bg">
+        <div class="relative flex w-20 shrink-0 sm:w-24 flex-col items-center justify-center gap-0.5 px-2 py-4 text-white" [class]="b.cancelledAt ? 'bg-slate-600' : style(b).bg">
           <span class="text-sm">{{ d.month }}</span>
           <span class="text-4xl font-extrabold leading-none">{{ d.day }}</span>
-          <span class="text-xs text-white/70">{{ d.year }}</span>
+          <span class="text-xs">{{ d.year }}</span>
           <span class="absolute -end-2 -top-2 h-4 w-4 rounded-full bg-white" aria-hidden="true"></span>
           <span class="absolute -bottom-2 -end-2 h-4 w-4 rounded-full bg-white" aria-hidden="true"></span>
         </div>

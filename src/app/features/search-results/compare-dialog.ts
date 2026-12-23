@@ -38,9 +38,10 @@ const AMENITIES = ['wifi', 'pool', 'spa', 'parking', 'gym', 'restaurant', 'shutt
       </div>
       <div class="overflow-x-auto p-4">
         <table class="w-full min-w-[40rem] border-separate border-spacing-0 text-sm">
+          <caption class="sr-only">{{ i18n.x('Hotel comparison', 'مقارنة الفنادق', 'Perbandingan hotel') }}</caption>
           <thead>
             <tr>
-              <th class="w-36 p-2"></th>
+              <th class="w-36 p-2"><span class="sr-only">{{ i18n.x('Feature', 'الميزة', 'Fitur') }}</span></th>
               @for (c of cols(); track c.h.id) {
                 <th class="p-2 text-start align-top">
                   <img [src]="thumb(c.h.images[0], 400)" alt="" class="h-24 w-full rounded-xl object-cover" />
@@ -67,7 +68,7 @@ const AMENITIES = ['wifi', 'pool', 'spa', 'parking', 'gym', 'restaurant', 'shutt
               </tr>
             }
             <tr>
-              <th class="p-2"></th>
+              <th class="p-2"><span class="sr-only">{{ i18n.x('Action', 'إجراء', 'Aksi') }}</span></th>
               @for (c of cols(); track c.h.id) {
                 <td class="p-2"><a [routerLink]="['/hotels', c.h.slug]" (click)="dlg.close()" class="btn-primary w-full">{{ 'selectRoom' | t }}</a></td>
               }

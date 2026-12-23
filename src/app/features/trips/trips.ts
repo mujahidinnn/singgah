@@ -21,8 +21,9 @@ interface Entry { date: string; time: string; booking: Booking; title: string; n
     </section>
     <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
       <a routerLink="/bookings" class="mb-6 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"><app-icon name="chevron" class="h-4 w-4 ltr:rotate-180" />{{ 'nav.bookings' | t }}</a>
+      <ol class="list-none">
       @for (g of days(); track g.date) {
-        <section class="relative ps-8 pb-8 last:pb-0 sm:ps-10" [attr.aria-label]="i18n.date(g.date)">
+        <li><section class="relative ps-8 pb-8 last:pb-0 sm:ps-10" [attr.aria-label]="i18n.date(g.date)">
           <span class="absolute start-3 top-2 h-full w-0.5 bg-slate-200 last:hidden sm:start-4" aria-hidden="true"></span>
           <span class="absolute start-0.5 top-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-white sm:start-1.5" aria-hidden="true"><app-icon name="calendar" class="h-3.5 w-3.5" /></span>
           <div class="mb-3 flex flex-wrap items-baseline gap-x-3">
@@ -44,8 +45,10 @@ interface Entry { date: string; time: string; booking: Booking; title: string; n
               </li>
             }
           </ul>
-        </section>
-      } @empty {
+        </section></li>
+      }
+      </ol>
+      @if (!days().length) {
         <div class="rounded-2xl bg-white p-8 text-center shadow-card">
           <p class="font-bold">{{ i18n.x('No upcoming trips yet.', 'لا توجد رحلات قادمة بعد.', 'Belum ada perjalanan yang akan datang.') }}</p>
           <a routerLink="/" class="btn-primary mt-4">{{ i18n.x('Plan a trip', 'خطط لرحلة', 'Rencanakan perjalanan') }}</a>

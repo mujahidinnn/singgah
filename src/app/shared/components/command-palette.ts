@@ -18,7 +18,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\
     <dialog #dlg class="m-0 mx-auto mt-[10vh] w-[min(40rem,94vw)] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/60" [attr.aria-label]="i18n.x('Search', 'بحث', 'Cari')" (close)="palette.open.set(false)" (click)="$event.target === dlg && dlg.close()">
       <div class="flex items-center gap-3 border-b border-slate-200 px-4">
         <app-icon name="search" class="h-5 w-5 shrink-0 text-slate-400" />
-        <input #input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off" spellcheck="false"
+        <input #input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="palette-list" [attr.aria-label]="i18n.x('Search', 'بحث', 'Cari')" autocomplete="off" spellcheck="false"
           class="h-14 min-w-0 flex-1 bg-transparent text-base outline-none" [attr.aria-activedescendant]="results().length ? 'pal-' + active() : null"
           [placeholder]="i18n.x('Search cities, hotels, bookings or pages…', 'ابحث عن مدن أو فنادق أو حجوزات…', 'Cari kota, hotel, pesanan, atau halaman…')"
           [value]="query()" (input)="query.set($any($event.target).value); active.set(0)" />
@@ -26,7 +26,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\
       </div>
       <ul id="palette-list" role="listbox" class="max-h-[60vh] overflow-y-auto p-2">
         @for (r of results(); track r.id; let i = $index) {
-          @if (i === 0 || results()[i - 1].group !== r.group) { <li role="presentation" class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-slate-400">{{ r.group }}</li> }
+          @if (i === 0 || results()[i - 1].group !== r.group) { <li role="presentation" class="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-slate-500">{{ r.group }}</li> }
           <li role="option" [id]="'pal-' + i" [attr.aria-selected]="i === active()" class="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5" [class]="i === active() ? 'bg-brand-50' : ''" (mousemove)="active.set(i)" (click)="run(r)">
             <app-icon [name]="r.icon" class="h-5 w-5 shrink-0 text-brand" />
             <span class="min-w-0 flex-1 truncate font-semibold">{{ r.label }}</span>

@@ -1,5 +1,5 @@
 import { DOCUMENT, Location, ViewportScroller } from '@angular/common';
-import { Component, computed, effect, inject, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { filter, map } from 'rxjs';
@@ -18,6 +18,7 @@ import { Header } from './shared/components/header';
   imports: [RouterOutlet, CommandPalette, Header, Footer, TranslatePipe],
   template: `
     <button type="button" class="btn-primary sr-only z-50 focus:not-sr-only focus:fixed focus:start-2 focus:top-2" (click)="main.focus()">{{ 'skip' | t }}</button>
+    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announce() }}</p>
     <app-header />
     <main #main tabindex="-1" class="min-h-screen outline-none"><router-outlet /></main>
     <app-footer />
@@ -25,6 +26,8 @@ import { Header } from './shared/components/header';
   `,
 })
 export class App {
+  protected readonly announce = signal('');
+
   constructor() {
     const router = inject(Router);
     const i18n = inject(I18nService);
@@ -45,7 +48,11 @@ export class App {
       const keys: Record<string, TranslationKey> = { '/hotels/search': 'tab.hotels', '/flights/search': 'tab.flights', '/checkout': 'checkout.title', '/car-rental': 'nav.cars', '/trains': 'nav.trains', '/tracker': 'nav.tracker', '/bookings': 'nav.bookings', '/transfers': 'nav.transfers', '/tours': 'nav.tours', '/guides': 'nav.guides', '/wishlist': 'nav.wishlist' };
       return i18n.t(keys[path.replace(/^\/bookings\/.+/, '/bookings')] ?? 'hero.title');
     });
-    effect(() => title.setTitle(`${page()} | ${i18n.t('brand')}`));
+    effect(() => {
+      const text = `${page()} | ${i18n.t('brand')}`;
+      title.setTitle(text);
+      this.announce.set(text);
+    });
 
     const SITE = 'https://singgah.mujahidin.my.id';
     const descriptions: Record<string, [string, string, string]> = {
