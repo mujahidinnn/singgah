@@ -1,0 +1,50 @@
+<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 pt-6">
+  @if (!store.selection() && !booking()) {
+    <div class="card mx-auto my-12 max-w-md p-8 text-center">
+      <p class="mb-4">{{ 'checkout.empty' | t }}</p>
+      <a routerLink="/" class="btn-primary">{{ 'back.home' | t }}</a>
+    </div>
+  } @else {
+    @if (!booking()) { <h1 class="sr-only">{{ 'checkout.title' | t }}</h1> }
+    <ol class="mb-6 flex items-center justify-center gap-2 text-xs font-bold sm:text-sm">
+      @for (key of steps; track key; let i = $index) {
+        @if (i) { <li class="h-px w-4 shrink-0 bg-slate-300 sm:w-16" aria-hidden="true"></li> }
+        <li class="flex items-center gap-2 whitespace-nowrap" [class]="step() >= i + 1 ? 'text-brand' : 'text-slate-500'" [attr.aria-current]="step() === i + 1 ? 'step' : null">
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full" [class]="step() >= i + 1 ? 'bg-brand text-white' : 'bg-slate-200'">{{ i + 1 }}</span>
+          <span [class]="step() === i + 1 ? '' : 'hidden sm:inline'">{{ key | t }}</span>
+        </li>
+      }
+    </ol>
+
+    @if (booking(); as b) {
+      <div class="card mx-auto max-w-lg p-8 text-center">
+        <p class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-success text-3xl text-white" aria-hidden="true">✓</p>
+        <h1 class="text-2xl font-extrabold">{{ 'done.title' | t }}</h1>
+        <p class="mt-2 text-sm text-slate-500">{{ 'done.text' | t: { email: b.guest.email } }}</p>
+        <dl class="my-5 rounded-xl bg-slate-50 p-4">
+          <dt class="text-xs text-slate-500">{{ 'done.code' | t }}</dt>
+          <dd class="text-xl font-extrabold tracking-widest" dir="ltr">{{ b.code }}</dd>
+          <dd class="mt-2 text-sm">{{ i18n.pick(b.title) }} · <bdi>{{ b.date | fdate }}</bdi></dd>
+          <dd class="font-bold"><bdi>{{ b.total | price }}</bdi></dd>
+        </dl>
+        <a routerLink="/" class="btn-primary">{{ 'back.home' | t }}</a>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <form class="min-w-0 space-y-4" (submit)="$event.preventDefault(); step() === 1 ? toPayment() : pay()" novalidate>
+          @if (step() === 1) {
+            <app-guest-form [form]="guest" [requests]="requests()" />
+            <button class="btn-primary w-full">{{ 'toPayment' | t }}</button>
+          } @else {
+            <app-payment-section [form]="card" [total]="store.priceSummary()!.total" [(method)]="method" />
+            <div class="flex gap-3">
+              <button type="button" class="btn border border-slate-200 bg-white" (click)="back()">{{ 'back' | t }}</button>
+              <button class="btn-primary flex-1">{{ payLabel() }}</button>
+            </div>
+          }
+        </form>
+        <app-price-summary class="lg:sticky lg:top-24" />
+      </div>
+    }
+  }
+</div>

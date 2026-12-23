@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: 'Riyal'; src: url('/fonts/riyal-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+20C1; }
+@font-face { font-family: 'Riyal'; src: url('/fonts/riyal-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+20C1; }
+
+:root {
+  --font-sans: 'Riyal', 'Plus Jakarta Sans';
+  --dir-factor: 1;
+}
+:root[dir='rtl'] {
+  --font-sans: 'Riyal', 'Cairo';
+  --dir-factor: -1;
+}
+
+@layer base {
+  body { @apply bg-canvas font-sans text-slate-900 antialiased; }
+  :focus-visible { outline: 3px solid theme('colors.brand.500'); outline-offset: 2px; }
+  footer :focus-visible, .on-dark :focus-visible { outline-color: theme('colors.gold'); }
+  html:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl bg-white shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold transition disabled:opacity-50; }
+  .btn-primary { @apply btn bg-accent text-white hover:bg-accent-dark; }
+  .field { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand-100; }
+  .field.ng-invalid.ng-touched { @apply border-red-500; }
+  
+  .fade-end { mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); padding-inline-end: 2rem; }
+  [dir='rtl'] .fade-end { mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent); }
+  .skeleton { @apply animate-shimmer rounded-lg bg-gradient-to-r from-slate-200 via-slate-100 to-slate-200 bg-[length:200%_100%]; }
+}
+
+.dual-range input {
+  @apply pointer-events-none absolute inset-0 w-full appearance-none bg-transparent;
+  &::-webkit-slider-thumb { @apply pointer-events-auto h-5 w-5 cursor-pointer appearance-none rounded-full border-4 border-solid border-brand bg-white shadow; }
+  &::-moz-range-thumb { @apply pointer-events-auto h-3 w-3 cursor-pointer rounded-full border-4 border-solid border-brand bg-white shadow; }
+}
+
+dialog.sheet { @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl p-5 backdrop:bg-slate-900/60; }
+dialog.drawer { @apply m-0 ms-auto h-full max-h-none w-full max-w-md p-6 text-start backdrop:bg-slate-900/60; }
+
+[dir='rtl'] .flip-rtl { transform: scaleX(-1); }
+
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+dialog[open] { animation: dialog-in 0.18s ease-out; }
+dialog.sheet[open] { animation: sheet-in 0.22s ease-out; }
+dialog.drawer[open] { animation: drawer-in 0.22s ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes drawer-in { from { transform: translateX(calc(100% * var(--dir-factor))); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23596579' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 0.9em;
+  background-position: right 0.5rem center;
+  padding-inline-end: 1.75rem !important;
+}
+[dir='rtl'] select { background-position: left 0.5rem center; }
+
+.hotel-pin {
+  @apply absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white shadow-lg ring-2 ring-white;
+}
+.hotel-pin::after {
+  content: ''; @apply absolute left-1/2 top-full h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[7px] border-x-transparent border-t-brand;
+}
+.leaflet-marker-icon:focus-visible .hotel-pin { @apply ring-gold; }
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.leaflet-container { font-family: inherit; }
+.leaflet-container img { max-width: none !important; max-height: none !important; }
+
+@media print {
+  app-header, app-footer, app-root > button { display: none !important; }
+  main { min-height: 0 !important; }
+  body { background: #fff !important; }
+}
+@page { size: A4; margin: 12mm; }
+@media print { .space-y-2 > li, dl { break-inside: avoid; } }
+
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 560px; }

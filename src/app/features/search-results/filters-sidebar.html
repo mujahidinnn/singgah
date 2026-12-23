@@ -1,0 +1,55 @@
+<app-map-preview />
+
+<input #name type="search" class="field" [placeholder]="'filter.name' | t" [attr.aria-label]="'filter.name' | t" [value]="filters().name" (input)="store.updateFilters({ name: name.value })" />
+
+<fieldset>
+  <legend class="mb-2 font-bold">{{ 'filter.price' | t }}</legend>
+  <p class="mb-2 flex justify-between text-xs text-slate-500"><bdi>{{ min() | price }}</bdi><bdi>{{ max() | price }}{{ max() >= range.max ? '+' : '' }}</bdi></p>
+  <div class="dual-range relative h-5">
+    <div class="absolute inset-x-0 top-2 h-1 rounded-full bg-slate-200"></div>
+    <div class="absolute top-2 h-1 rounded-full bg-brand" [style.inset-inline-start.%]="fill().start" [style.inset-inline-end.%]="fill().end"></div>
+    <input #lo type="range" step="25" [min]="range.min" [max]="range.max" [value]="min()" [attr.aria-label]="'filter.min' | t" (input)="slide('min', lo)" (change)="commitPrice()" />
+    <input #hi type="range" step="25" [min]="range.min" [max]="range.max" [value]="max()" [attr.aria-label]="'filter.max' | t" (input)="slide('max', hi)" (change)="commitPrice()" />
+  </div>
+</fieldset>
+
+<fieldset class="space-y-2">
+  <legend class="mb-2 font-bold">{{ 'filter.stars' | t }}</legend>
+  @for (star of stars; track star) {
+    <label class="flex items-center gap-2">
+      <input type="checkbox" class="h-4 w-4 accent-brand" [checked]="filters().stars.includes(star)" (change)="toggleStar(star)" />
+      <span class="text-gold" aria-hidden="true">{{ '★'.repeat(star) }}</span><span class="sr-only">{{ 'stars' | t: { n: star } }}</span>
+    </label>
+  }
+</fieldset>
+
+<fieldset class="space-y-2">
+  <legend class="mb-2 font-bold">{{ 'filter.type' | t }}</legend>
+  @for (type of types; track type) {
+    <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 accent-brand" [checked]="filters().types.includes(type)" (change)="toggleType(type)" />{{ $any('type.' + type) | t }}</label>
+  }
+</fieldset>
+
+<fieldset class="space-y-2">
+  <legend class="mb-2 font-bold">{{ 'filter.meals' | t }}</legend>
+  @for (meal of meals; track meal) {
+    <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 accent-brand" [checked]="filters().meals.includes(meal)" (change)="toggleMeal(meal)" />{{ $any('meal.' + meal) | t }}</label>
+  }
+</fieldset>
+
+<label class="flex items-center justify-between gap-2 font-bold">
+  {{ 'freeCancellation' | t }}
+  <input #fc type="checkbox" role="switch" class="h-5 w-5 accent-success" [checked]="filters().freeCancellation" (change)="store.updateFilters({ freeCancellation: fc.checked })" />
+</label>
+
+<fieldset>
+  <legend class="mb-2 font-bold">{{ 'filter.rating' | t }}</legend>
+  <div class="flex gap-2">
+    @for (r of ratings; track r) {
+      <button type="button" class="min-h-10 min-w-11 rounded-xl border px-3 font-semibold" [class]="filters().minRating === r ? 'border-brand bg-brand text-white' : 'border-slate-200'"
+        [attr.aria-pressed]="filters().minRating === r" (click)="store.updateFilters({ minRating: r })">{{ r ? r + '+' : ('any' | t) }}</button>
+    }
+  </div>
+</fieldset>
+
+<button type="button" class="py-2 text-sm font-bold text-brand" (click)="store.resetFilters()">{{ 'filters.reset' | t }}</button>

@@ -1,0 +1,92 @@
+@if (hotel(); as h) {
+  <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 pt-4">
+    <nav class="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500" [attr.aria-label]="'breadcrumb' | t">
+      <a routerLink="/" class="py-2 hover:text-brand">{{ 'home' | t }}</a><span aria-hidden="true">/</span>
+      <a routerLink="/hotels/search" class="py-2 hover:text-brand" (click)="showCity()">{{ i18n.pick(city()!.name) }}</a><span aria-hidden="true">/</span>
+      <span class="text-slate-900" aria-current="page">{{ i18n.pick(h.name) }}</span>
+    </nav>
+
+    <header class="mb-4 flex flex-wrap items-start gap-3">
+      <div class="me-auto">
+        <h1 class="text-2xl font-extrabold sm:text-3xl">{{ i18n.pick(h.name) }}</h1>
+        <p class="text-gold" role="img" [attr.aria-label]="'stars' | t: { n: h.stars }">{{ '★'.repeat(h.stars) }}</p>
+        <p class="flex items-center gap-1 text-sm text-slate-500"><app-icon name="pin" class="h-4 w-4 text-brand" />{{ i18n.pick(h.address) }}, {{ i18n.pick(city()!.country) }}</p>
+      </div>
+      <button type="button" class="btn border border-slate-200 bg-white px-4 py-2 text-sm" (click)="share()">{{ (copied() ? 'linkCopied' : 'share') | t }}</button>
+      <button type="button" class="btn border border-slate-200 bg-white px-4 py-2 text-sm" [attr.aria-pressed]="store.wishlist().includes(h.id)" (click)="store.toggleWishlist(h.id)">
+        <span class="inline-flex items-center gap-1.5"><app-icon name="heart" class="h-4 w-4" [class.text-red-600]="store.wishlist().includes(h.id)" [filled]="store.wishlist().includes(h.id)" />{{ (store.wishlist().includes(h.id) ? 'saved' : 'save') | t }}</span>
+      </button>
+    </header>
+
+    <app-gallery [images]="h.images" [alt]="i18n.pick(h.name)" />
+  </div>
+
+  <div class="sticky top-[var(--header-h,61px)] z-20 mt-4 border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-[88rem] fade-end gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8 text-sm font-bold text-slate-600 [scrollbar-width:none]">
+      @for (s of sections; track s) { <button type="button" class="whitespace-nowrap py-3 hover:text-brand" (click)="jump(s)">{{ $any('section.' + s) | t }}</button> }
+    </div>
+  </div>
+
+  <div class="mx-auto grid max-w-[88rem] grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:px-8 pt-6 lg:grid-cols-[1fr_20rem]">
+    <div class="min-w-0 space-y-8">
+      <section id="overview" class="card scroll-mt-[calc(var(--header-h,61px)+3.5rem)] p-4 sm:p-5">
+        <h2 class="mb-2 text-xl font-extrabold">{{ 'section.overview' | t }}</h2>
+        <p class="text-sm text-slate-600">{{ 'overview.text' | t: { stars: h.stars, type: i18n.t($any('type.' + h.type)), km: h.distanceKm, place: i18n.pick(h.landmark), rating: h.rating, count: h.reviewCount } }}</p>
+        <h3 class="mb-2 mt-4 text-sm font-bold">{{ 'highlights' | t }}</h3>
+        <ul class="flex flex-wrap gap-2 text-xs font-semibold">
+          <li class="rounded-full bg-brand-50 px-3 py-1 text-brand">{{ 'kmFrom' | t: { km: h.distanceKm, place: i18n.pick(h.landmark) } }}</li>
+          <li class="rounded-full bg-brand-50 px-3 py-1 text-brand">{{ 'score.location' | t }} {{ h.breakdown.location }}/10</li>
+          <li class="rounded-full bg-success-50 px-3 py-1 text-success">{{ 'trust.instant' | t }}</li>
+        </ul>
+      </section>
+
+      <section id="rooms" class="scroll-mt-[calc(var(--header-h,61px)+3.5rem)]">
+        <h2 class="mb-3 text-xl font-extrabold">{{ 'chooseRoom' | t }}</h2>
+        <app-room-selector [hotel]="h" />
+      </section>
+
+      <section id="amenities" class="card scroll-mt-[calc(var(--header-h,61px)+3.5rem)] p-4 sm:p-5">
+        <h2 class="mb-3 text-xl font-extrabold">{{ 'section.amenities' | t }}</h2>
+        <ul class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+          @for (a of h.amenities; track a) { <li class="flex items-center gap-2"><app-icon [name]="a" class="h-5 w-5 text-brand" /> {{ $any('amenity.' + a) | t }}</li> }
+        </ul>
+      </section>
+
+      <section id="reviews" class="card scroll-mt-[calc(var(--header-h,61px)+3.5rem)] p-4 sm:p-5">
+        <h2 class="mb-3 text-xl font-extrabold">{{ 'section.reviews' | t }}</h2>
+        <app-rating-badge [score]="h.rating" [count]="h.reviewCount" />
+        <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+          @for (score of scores(); track score[0]) {
+            <div>
+              <dt class="flex justify-between text-sm"><span>{{ $any('score.' + score[0]) | t }}</span><strong>{{ score[1].toFixed(1) }}</strong></dt>
+              <dd class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-brand" [style.width.%]="score[1] * 10"></div></dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section id="location" class="card scroll-mt-[calc(var(--header-h,61px)+3.5rem)] p-4 sm:p-5">
+        <h2 class="mb-3 text-xl font-extrabold">{{ 'section.location' | t }}</h2>
+        <app-hotel-map class="h-56" [pins]="[{ hotel: h, label: i18n.pick(h.name) }]" />
+        <p class="mt-2 text-sm text-slate-600">{{ i18n.pick(h.address) }} · {{ 'kmFrom' | t: { km: h.distanceKm, place: i18n.pick(h.landmark) } }}</p>
+        <a class="inline-block py-2 text-sm font-bold text-brand" target="_blank" rel="noopener noreferrer" [href]="'https://www.openstreetmap.org/?mlat=' + h.location.lat + '&mlon=' + h.location.lng + '#map=15/' + h.location.lat + '/' + h.location.lng">{{ 'openMap' | t }}</a>
+      </section>
+    </div>
+
+    <aside class="card order-first space-y-3 p-4 sm:p-5 lg:sticky lg:top-32 lg:order-none">
+      <p class="text-xs text-slate-500">{{ 'priceFrom' | t }}</p>
+      <p><strong class="text-3xl"><bdi>{{ price() | price }}</bdi></strong> <span class="text-xs text-slate-500">{{ 'perNight' | t }}</span></p>
+      <app-date-range-picker class="flex-wrap" [showNights]="true" [start]="store.hotelSearch().checkIn" [end]="store.hotelSearch().checkOut"
+        (startChange)="patchSearch({ checkIn: $event })" (endChange)="patchSearch({ checkOut: $event })" />
+      <app-guests-picker [rooms]="store.hotelSearch().rooms" (roomsChange)="patchSearch({ rooms: $event })" />
+      <p class="flex justify-between text-sm font-bold"><span>{{ 'nights' | t: { n: store.nights() } }}</span><bdi>{{ stayTotal() | price }}</bdi></p>
+      <p class="text-xs text-slate-500">{{ 'taxNotice' | t }}</p>
+      <button type="button" class="btn-primary w-full" (click)="jump('rooms')">{{ 'chooseRoom' | t }}</button>
+    </aside>
+  </div>
+} @else {
+  <div class="card mx-auto my-16 max-w-md p-8 text-center">
+    <p class="mb-4">{{ 'notFound' | t }}</p>
+    <a routerLink="/" class="btn-primary">{{ 'back.home' | t }}</a>
+  </div>
+}

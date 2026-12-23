@@ -1,0 +1,65 @@
+<h2 class="mb-1 text-xl font-extrabold">{{ 'step.payment' | t }}</h2>
+<p class="mb-4 rounded-lg bg-amber-50 p-3 text-xs font-semibold text-amber-800">{{ 'checkout.demo' | t }}</p>
+
+@for (m of methods; track m.id) {
+  <div class="mb-2 rounded-xl border" [class]="method() === m.id ? 'border-brand' : 'border-slate-200'">
+    <label class="flex cursor-pointer items-center gap-3 p-4 text-sm font-bold">
+      <input type="radio" name="method" class="h-4 w-4 accent-brand" [checked]="method() === m.id" (change)="method.set(m.id)" /><span class="me-auto">{{ m.key | t }}</span>
+      <span class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+        @for (logo of m.logos; track logo) { <img [src]="'logos/pay/' + logo" alt="" class="h-8 w-auto rounded-md" /> }
+      </span>
+    </label>
+
+    @if (method() === m.id) {
+      <div class="border-t border-slate-100 p-4">
+        @switch (m.id) {
+          @case ('card') {
+            <div dir="ltr" class="mb-4 flex aspect-[1.6] w-full max-w-72 flex-col justify-between rounded-2xl bg-gradient-to-br from-brand to-brand-900 p-5 text-white" aria-hidden="true">
+              <p class="h-5 text-end font-extrabold">{{ preview().brand }}</p>
+              <p class="font-mono text-lg tracking-wider">{{ preview().number }}</p>
+              <p class="flex justify-between gap-3 text-xs uppercase"><span class="truncate">{{ preview().holder }}</span><span>{{ preview().expiry }}</span></p>
+            </div>
+            <div [formGroup]="form()" class="grid grid-cols-2 gap-3 text-xs font-semibold text-slate-500">
+              <label class="col-span-2">{{ 'card.number' | t }}
+                <input dir="ltr" inputmode="numeric" autocomplete="off" class="field mt-1 text-sm text-slate-900" formControlName="number" (input)="formatNumber()" />
+                <app-field-error [control]="form().controls.number" message="error.card" />
+              </label>
+              <label class="col-span-2">{{ 'card.holder' | t }}
+                <input autocomplete="off" class="field mt-1 text-sm text-slate-900" formControlName="holder" />
+                <app-field-error [control]="form().controls.holder" />
+              </label>
+              <label>{{ 'card.expiry' | t }}
+                <input dir="ltr" inputmode="numeric" autocomplete="off" class="field mt-1 text-sm text-slate-900" formControlName="expiry" (input)="formatExpiry()" />
+                <app-field-error [control]="form().controls.expiry" message="error.expiry" />
+              </label>
+              <label>{{ 'card.cvc' | t }}
+                <input dir="ltr" inputmode="numeric" autocomplete="off" maxlength="4" type="password" class="field mt-1 text-sm text-slate-900" formControlName="cvc" />
+                <app-field-error [control]="form().controls.cvc" message="error.cvc" />
+              </label>
+            </div>
+          }
+          @case ('qris') {
+            <p class="text-sm text-slate-600">{{ 'qris.text' | t }}</p>
+          }
+          @case ('ewallet') {
+            <p class="text-sm text-slate-600">{{ 'ewallet.text' | t }}</p>
+          }
+          @case ('va') {
+            <p class="text-sm text-slate-600">{{ 'va.text' | t }}</p>
+          }
+          @default {
+            <ol class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+              @for (amount of installments(); track $index) {
+                <li class="rounded-xl p-3" [class]="$index ? 'bg-slate-100' : 'bg-accent/10'">
+                  <p class="text-xs text-slate-500">@if ($index) { {{ 'installment.after' | t: { n: $index } }} } @else { {{ 'installment.today' | t }} }</p>
+                  <p class="font-extrabold"><bdi>{{ amount | price }}</bdi></p>
+                </li>
+              }
+            </ol>
+            <p class="mt-2 text-xs text-slate-500">{{ 'installment.note' | t }}</p>
+          }
+        }
+      </div>
+    }
+  </div>
+}

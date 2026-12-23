@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /*/checkout
+Disallow: /*/bookings
+Disallow: /*/wishlist
+Disallow: /checkout
+Disallow: /bookings
+
+Sitemap: https://singgah.mujahidin.my.id/sitemap.xml

@@ -1,0 +1,39 @@
+<div class="relative h-52 shrink-0 bg-slate-200 md:h-auto md:w-64">
+  <img [src]="thumb(hotel().images[photo()], 640)" decoding="async" [alt]="i18n.pick(hotel().name)" loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+  @if (hotel().topPick) { <span class="absolute start-3 top-3 rounded-lg bg-amber-300 px-2 py-1 text-xs font-extrabold text-slate-900 shadow-md">{{ 'topPick' | t }}</span> }
+  <button type="button" (mousedown)="$event.preventDefault()" class="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white" [class]="saved() ? 'text-red-500' : 'text-slate-500'"
+    [attr.aria-pressed]="saved()" [attr.aria-label]="(saved() ? 'wishlist.remove' : 'wishlist.add') | t" (click)="store.toggleWishlist(hotel().id)"><app-icon name="heart" class="h-5 w-5" [filled]="saved()" /></button>
+  <div class="absolute inset-x-3 bottom-3 flex justify-between">
+    <button type="button" class="h-10 w-10 rounded-full bg-white/90 p-2" [attr.aria-label]="'prev' | t" (click)="step(-1)"><app-icon name="chevron" class="h-full w-full rotate-180 rtl:rotate-0" /></button>
+    <span class="self-end rounded-lg bg-black/60 px-2 text-xs text-white" dir="ltr">{{ photo() + 1 }}/{{ hotel().images.length }}</span>
+    <button type="button" class="h-10 w-10 rounded-full bg-white/90 p-2" [attr.aria-label]="'next' | t" (click)="step(1)"><app-icon name="chevron" class="h-full w-full rtl:rotate-180" /></button>
+  </div>
+</div>
+
+<div class="min-w-0 flex-1 space-y-2 p-4">
+  <h2 class="text-lg font-extrabold"><a [routerLink]="['/hotels', hotel().slug]" class="hover:text-brand">{{ i18n.pick(hotel().name) }}</a></h2>
+  <p class="text-gold" role="img" [attr.aria-label]="'stars' | t: { n: hotel().stars }">{{ '★'.repeat(hotel().stars) }}</p>
+  <p class="flex items-center gap-1 text-xs text-slate-500">
+    <app-icon name="pin" class="h-4 w-4 text-brand" />{{ 'kmFrom' | t: { km: hotel().distanceKm, place: i18n.pick(hotel().landmark) } }}
+  </p>
+  <ul class="flex flex-wrap gap-1">
+    @for (a of hotel().amenities.slice(0, 4); track a) { <li class="flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-xs"><app-icon [name]="a" class="h-3.5 w-3.5 text-brand" />{{ $any('amenity.' + a) | t }}</li> }
+    @if (hotel().amenities.length > 4) {
+      <li class="relative">
+        <button type="button" dir="ltr" class="peer rounded-full bg-brand-50 px-2 py-1 text-xs font-bold text-brand hover:bg-brand-100" [attr.aria-label]="more()">+{{ hotel().amenities.length - 4 }}</button>
+        <span role="tooltip" class="pointer-events-none absolute bottom-full start-0 z-10 mb-2 hidden w-max max-w-56 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-lg peer-hover:block peer-focus:block">{{ more() }}</span>
+      </li>
+    }
+  </ul>
+  <p class="text-xs font-bold" [class]="freeCancel() ? 'text-success' : 'text-slate-500'">{{ (freeCancel() ? 'freeCancellation' : 'nonRefundable') | t }}</p>
+</div>
+
+<div class="flex shrink-0 flex-col justify-between gap-3 border-t border-slate-100 p-4 md:w-48 md:items-end md:border-s md:border-t-0 md:text-end">
+  <app-rating-badge [score]="hotel().rating" [count]="hotel().reviewCount" />
+  <div>
+    @if (hotel().originalPrice > price()) { <p class="text-sm text-slate-500 line-through"><bdi>{{ hotel().originalPrice | price }}</bdi></p> }
+    <p class="text-2xl font-extrabold"><bdi>{{ price() | price }}</bdi></p>
+    <p class="text-xs text-slate-500">{{ 'perNight' | t }} · {{ 'taxNotice' | t }}</p>
+  </div>
+  <a [routerLink]="['/hotels', hotel().slug]" class="btn-primary w-full">{{ 'selectRoom' | t }}</a>
+</div>

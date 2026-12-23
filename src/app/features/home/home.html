@@ -1,0 +1,125 @@
+<section class="relative bg-brand-900 bg-cover bg-center pb-32 pt-14 text-white" [style.background-image]="'linear-gradient(rgba(8,99,106,.4), rgba(5,47,51,.8)), url(' + hero + ')'">
+  <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
+    <h1 class="max-w-2xl text-3xl font-extrabold sm:text-5xl sm:leading-tight">{{ 'hero.title' | t }}</h1>
+    <p class="mt-3 max-w-xl text-white/80">{{ 'hero.subtitle' | t }}</p>
+  </div>
+</section>
+
+<div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
+  <app-search-widget class="relative -mt-24" [initialTab]="searchTab()" />
+
+  <ul class="card mt-6 grid gap-4 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-4">
+    @for (item of trust; track item.title) {
+      <li class="flex items-center gap-3">
+        <app-icon [name]="item.icon" class="h-10 w-10 rounded-xl bg-brand-50 p-2 text-brand" />
+        <span><strong class="block text-sm">{{ item.title | t }}</strong><span class="text-xs text-slate-500">{{ item.text | t }}</span></span>
+      </li>
+    }
+  </ul>
+
+  <section class="mt-8 sm:mt-10">
+    <h2 class="mb-3 text-2xl font-extrabold text-brand">{{ i18n.x('More ways to travel', 'المزيد من خدمات السفر', 'Layanan perjalanan lainnya') }}</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      @for (s of services; track s.route) {
+        <li>
+          <a [routerLink]="s.route" class="card flex h-full items-center gap-3 p-4 hover:shadow-lg">
+            <app-icon [name]="s.icon" class="h-12 w-12 shrink-0 rounded-xl bg-brand-50 p-2.5 text-brand" />
+            <span><strong class="block">{{ i18n.x(s.en, s.ar, s.id) }}</strong><span class="text-xs text-slate-500">{{ i18n.x(s.den, s.dar, s.did) }}</span></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="offers" class="cv-auto mt-10 scroll-mt-28 sm:mt-14">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-2xl font-extrabold">{{ 'offers.title' | t }}</h2>
+      <div class="flex gap-2">
+        <button type="button" class="h-10 w-10 rounded-full border-2 border-brand bg-white p-2 text-brand enabled:hover:bg-brand-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300" [attr.aria-label]="'prev' | t" [disabled]="rail.atStart()" (click)="rail.scroll(-1)"><app-icon name="chevron" class="h-full w-full rotate-180 rtl:rotate-0" /></button>
+        <button type="button" class="h-10 w-10 rounded-full border-2 border-brand bg-white p-2 text-brand enabled:hover:bg-brand-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300" [attr.aria-label]="'next' | t" [disabled]="rail.atEnd()" (click)="rail.scroll(1)"><app-icon name="chevron" class="h-full w-full rtl:rotate-180" /></button>
+      </div>
+    </div>
+    <div appRail #rail="appRail" class="flex snap-x gap-4 overflow-x-auto pb-4 [scrollbar-width:none]">
+      @for (offer of offers; track $index) {
+        <article class="relative w-[85%] shrink-0 snap-start overflow-hidden rounded-2xl text-white sm:w-[28rem]">
+          <img [src]="offer.image" alt="" loading="lazy" class="h-48 w-full bg-brand object-cover" />
+          <div class="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-brand-900/95 to-transparent p-5">
+            <h3 class="text-xl font-extrabold">{{ offer.title | t }}</h3>
+            <div class="flex items-center gap-3">
+              <code class="rounded-lg border border-dashed border-gold px-3 py-1 font-bold text-gold" dir="ltr">{{ offer.code }}</code>
+              <button type="button" class="rounded-lg bg-white px-3 py-2 text-sm font-bold text-brand" (click)="copy(offer.code)">
+                {{ (copied() === offer.code ? 'copied' : 'copy') | t }}
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="cv-auto mt-10 sm:mt-14">
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h2 class="text-2xl font-extrabold">{{ 'destinations.title' | t }}</h2>
+      <a routerLink="/hotels/search" class="rounded-full border-2 border-brand px-4 py-1.5 text-sm font-bold text-brand hover:bg-brand-50">{{ 'viewAll' | t }}</a>
+    </div>
+    <div class="grid auto-rows-[11rem] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (city of data.destinations; track city.id; let i = $index) {
+        <button type="button" class="group relative overflow-hidden rounded-2xl bg-brand text-start text-white shadow-card" [class]="spans[i]" (click)="explore(city.id)">
+          <img [src]="city.image" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+          <span class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/75 to-transparent p-4">
+            <span class="text-lg font-extrabold">{{ i18n.pick(city.name) }}</span>
+            <span class="text-xs text-white/80">{{ 'properties' | t: { n: city.propertyCount } }}</span>
+            <span class="text-sm">{{ 'startingFrom' | t }} <strong class="text-xl text-gold"><bdi>{{ city.startingPrice | price }}</bdi></strong></span>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="cv-auto mt-10 sm:mt-14">
+    <h2 class="mb-3 text-2xl font-extrabold text-brand">{{ i18n.x('Why Singgah is the trusted choice?', 'لماذا سنجاه هو الخيار الموثوق؟') }}</h2>
+    <ul class="card grid divide-y divide-slate-100 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x rtl:lg:divide-x-reverse">
+      @for (f of facts; track f.icon) {
+        <li class="flex items-center gap-3 px-5 py-4">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-50 text-brand"><app-icon [name]="f.icon" class="h-6 w-6" /></span>
+          <p class="min-w-0 leading-tight"><strong class="block text-2xl font-extrabold text-brand">{{ f.big }}</strong><span class="text-sm text-slate-600">{{ i18n.pick(f.text) }}</span></p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @defer (on viewport) {
+    <app-flight-deals />
+  } @placeholder { <div class="h-64" aria-hidden="true"></div> }
+  @defer (on viewport) {
+    <app-featured-hotels />
+  } @placeholder { <div class="h-[36rem]" aria-hidden="true"></div> }
+  @defer (on viewport) {
+    <app-recently-viewed class="mt-10 sm:mt-14" />
+  } @placeholder { <div class="h-4" aria-hidden="true"></div> }
+
+  <section id="loyalty" class="cv-auto mt-10 grid sm:mt-14 scroll-mt-28 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] md:gap-14">
+    <div>
+      <h2 class="text-3xl font-extrabold leading-tight text-brand-900">{{ 'loyalty.title' | t }}</h2>
+      <p class="mt-3 max-w-xs text-slate-500">{{ 'loyalty.text' | t }}</p>
+    </div>
+    <ol class="grid gap-0 md:grid-cols-3 md:gap-8">
+      @for (tier of tiers; track tier.name) {
+        <li class="relative border-s-2 border-slate-200 pb-8 ps-6 last:pb-0 md:border-s-0 md:border-t-2 md:ps-0 md:pb-0 md:pt-6">
+          <span class="absolute -start-[7px] top-1 h-3 w-3 rounded-full md:start-0 md:-top-[7px]" [class]="tier.dot"></span>
+          <h3 class="text-lg font-extrabold">{{ tier.name | t }}</h3>
+          <p class="text-xs text-slate-500">{{ 'loyalty.from' | t: { n: tier.from } }}</p>
+          <p class="mt-4 font-bold text-brand">{{ tier.perks[0] | t }}</p>
+          <ul class="mt-2 grid gap-1.5 text-sm text-slate-600">
+            @for (perk of tier.perks.slice(1); track perk) { <li>{{ perk | t }}</li> }
+          </ul>
+        </li>
+      }
+    </ol>
+  </section>
+
+  @defer (on viewport) {
+    <app-testimonials />
+  } @placeholder { <div class="h-72" aria-hidden="true"></div> }
+
+</div>

@@ -1,0 +1,74 @@
+# Singgah
+
+Situs pemesanan hotel, tiket pesawat, sewa mobil, kereta, taksi, paket wisata, dan pemandu (demo portofolio).
+Angular 22 (standalone, signals) + Tailwind CSS 3. Semua data fiktif.
+
+Domain produksi: <https://singgah.mujahidin.my.id>
+
+## Menjalankan
+
+Butuh Node `^24.15.0` dan npm 11 (`nvm use` membaca `.nvmrc`).
+
+```bash
+npm install
+npm start                 # http://localhost:4200
+npm test -- --watch=false # unit test (vitest)
+npm run e2e               # Playwright; sekali saja: npx playwright install chromium
+npm run build             # ng build + scripts/lang-index.mjs
+```
+
+## Fitur
+
+| Area | Isi |
+|---|---|
+| Pencarian | Hotel (filter, peta, galeri), pesawat (pergi-pulang, multi-kota), sewa mobil, kereta, pelacak penerbangan |
+| Layanan | Taksi bandara/hotel `/transfers`, paket wisata `/tours`, pemandu `/guides` |
+| Checkout | Data tamu, QRIS / e-wallet / Virtual Account / kartu / cicilan, kode promo, PPN 11%, patungan + bagikan WhatsApp |
+| Pesanan Saya `/bookings` | Filter status dan jenis, warna per jenis, rekap alasan pembatalan |
+| Detail pesanan `/bookings/:code` | E-tiket dengan QR, rincian (kursi, kamar, gerbong, dll.), syarat & ketentuan, cetak A4, tambah ke kalender (.ics), bagikan, ubah jadwal (sekali), batalkan dengan alasan + refund |
+| Lainnya | Favorit `/wishlist`, Baru dilihat, 3 bahasa (id, en, ar/RTL), mata uang, halaman 404 `noindex` |
+
+Pesanan contoh `SGDEMO01`–`SGDEMO07` (satu per jenis) selalu ada. Pesanan disimpan di `localStorage`, jadi rekap dan tautan hanya berlaku di browser yang sama. Nomor kursi, kamar, gerbong, sopir, dan plat disimulasikan dari kode pesanan.
+
+Kode promo: `SINGGAH10`, `SAVE15`, `FLY12`, `BALI20`, `WEEKEND8`, `FAMILY10`.
+
+## Struktur
+
+```
+src/app/
+  core/       data/ (mock), models/, services/ (store, i18n, booking-seed, booking-ics)
+  features/   home, search-results, hotel-detail, checkout, bookings, services, ...
+  shared/     components/ (select, icon, logo, airline-logo), pipes/, directives/
+e2e/          tes Playwright (pesan -> tiket -> batal -> rekap, filter, ubah jadwal, 404)
+scripts/      lang-index.mjs (index per bahasa + sitemap)
+```
+
+## Bahasa
+
+URL `/id/…`, `/en/…`, `/ar/…`. Terjemahan Indonesia ada di `src/app/core/services/id.ts`: `ID_DICT` (kunci kamus) dan `ID_TEXT` (teks inline dan data, dikunci dengan teks Inggris). Teks tanpa padanan jatuh ke Inggris. Teks inline: `i18n.x(en, ar, id?)`.
+
+## SEO dan deploy
+
+- `npm run build` membuat `dist/singgah/browser/{id,en,ar}/index.html` dengan meta per bahasa, dan `sitemap.xml` (halaman publik + semua hotel × 3 bahasa). OG image: `public/og-image-{id,en,ar}.jpg` (1200×630).
+- Halaman privat (`/checkout`, `/bookings`, `/wishlist`) dan 404 bertanda `noindex`. Server statis tetap menjawab 404 dengan status 200.
+- Domain tertulis di `src/index.html`, `src/app/app.ts`, `scripts/lang-index.mjs`, `public/robots.txt`.
+- Server harus melayani fallback SPA per bahasa dan sebaiknya mengaktifkan gzip/brotli. Contoh nginx:
+
+```nginx
+location /id/ { try_files $uri /id/index.html; }
+location /en/ { try_files $uri /en/index.html; }
+location /ar/ { try_files $uri /ar/index.html; }
+location / { try_files $uri /id/index.html; }
+```
+
+## Performa
+
+- Foto Unsplash disimpan lokal sebagai WebP dalam 4 lebar di `public/photos/` (dibuat `python3 scripts/fetch-photos.py`, butuh Pillow; jalankan ulang bila menambah ID foto). `photo()` dan `thumb()` di `core/data/destinations.mock.ts` memilih lebar terkecil yang cukup.
+- Bagian bawah beranda (promo, hotel pilihan + peta Leaflet, testimoni) dimuat dengan `@defer (on viewport)`; foto hero beranda di-preload dari `index.html`. Rute dimuat lazy.
+- Lighthouse (mobile, simulasi): beranda performa 69, aksesibilitas 100, SEO 100, CLS 0.
+
+## Catatan
+
+- Foto dari Unsplash (lokal) dan Wikimedia Commons (foto mobil, masih dimuat dari sana); logo maskapai dibuat generik (bukan logo resmi). Ganti sebelum dipublikasikan sungguhan.
+- Kontak, akun sosial, harga, dan pesanan adalah placeholder.
+- Cetak memakai `zoom` di CSS (Chrome/Edge, Firefox 126+).
