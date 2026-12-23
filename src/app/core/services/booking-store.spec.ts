@@ -81,6 +81,44 @@ describe('BookingStore', () => {
     }
   });
 
+  it('checks in online once per leg and rejects a wrong seat count', () => {
+    const store = TestBed.inject(BookingStore);
+    const code = 'SGDEMO02';
+    expect(store.checkIn(code, 0, ['30A'])).toBe(false);
+    expect(store.checkIn(code, 0, ['30A', '30B'])).toBe(true);
+    const f = store.bookings().find((b) => b.code === code)!.detail!.flights!;
+    expect(f[0].checkedIn).toBe(true);
+    expect(f[0].seats).toEqual(['30A', '30B']);
+    expect(f[1].checkedIn).toBeUndefined();
+  });
+
+  it('reviews only completed bookings, once', () => {
+    const store = TestBed.inject(BookingStore);
+    expect(store.review('SGDEMO01', 5, 'x')).toBe(false);
+    expect(store.review('SGDEMO08', 0, '')).toBe(false);
+    expect(store.review('SGDEMO08', 5, ' bagus ')).toBe(true);
+    expect(store.bookings().find((b) => b.code === 'SGDEMO08')!.review).toMatchObject({ rating: 5, text: 'bagus' });
+    expect(store.review('SGDEMO08', 4, '')).toBe(false);
+  });
+
+  it('earns points from completed trips and redeems them up to the cap', () => {
+    const store = TestBed.inject(BookingStore);
+    const earned = store.bookings().filter((b) => b.date < isoDate() && !b.cancelledAt).reduce((n, b) => n + Math.floor(b.total), 0);
+    expect(store.pointsBalance()).toBe(earned);
+    expect(earned).toBeGreaterThan(0);
+    store.select({ kind: 'service', service: 'tour', title: { en: 't', ar: 't' }, detail: { en: 'a', ar: 'a' }, date: '2099-01-01', units: 1, unitPrice: 100 });
+    const plain = store.priceSummary()!;
+    store.usePoints.set(true);
+    const p = store.priceSummary()!;
+    expect(p.pointsDiscount).toBeCloseTo(plain.subtotal * 0.3, 1);
+    expect(p.total).toBeLessThan(plain.total);
+    const guest = { title: 'Mr', firstName: 'A', lastName: 'B', email: 'a@b.co', phoneCode: '+62', phone: '8123', requests: [] } as const;
+    const b = store.confirm({ ...guest, requests: [] }, 'card')!;
+    expect(b.pointsUsed).toBe(p.points);
+    expect(store.pointsBalance()).toBe(earned - p.points!);
+    expect(store.usePoints()).toBe(false);
+  });
+
   it('seeds one sample booking per kind', () => {
     const kinds = TestBed.inject(BookingStore).bookings().map((b) => b.kind);
     expect(new Set(kinds)).toEqual(new Set(['hotel', 'flight', 'car', 'train', 'taxi', 'tour', 'guide']));

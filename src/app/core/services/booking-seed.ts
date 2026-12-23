@@ -52,11 +52,12 @@ export function sampleBookings(iso: (offsetDays: number) => string): Booking[] {
   };
   const hotelPrice = priced(1119, 2);
   const flightPrice = priced(1200, 2);
+  const pastPrice = priced(420, 3);
   const hotel: Booking = {
     code: 'SGDEMO01', kind: 'hotel', createdAt: now, title: L('Seminyak Sunset Villas', 'فيلات غروب سمينياك'), date: iso(14), guest: guest(), method: 'card', total: hotelPrice.total,
     detail: {
       price: hotelPrice, promo: '',
-      stay: { roomNos: roomNosFor('SGDEMO01', 1), checkIn: iso(14), checkOut: iso(16), nights: 2, rooms: [{ adults: 2, childAges: [] }], room: L('Deluxe Pool Villa', 'فيلا ديلوكس مع مسبح'), bed: L('1 king bed', 'سرير كينغ'), meal: 'breakfast', freeCancellation: true, address: L('Seminyak city district', 'حي في بالي'), stars: 5 },
+      stay: { roomNos: roomNosFor('SGDEMO01', 1), checkIn: iso(14), checkOut: iso(16), nights: 2, rooms: [{ adults: 2, childAges: [] }], room: L('Deluxe Pool Villa', 'فيلا ديلوكس مع مسبح'), bed: L('1 king bed', 'سرير كينغ'), meal: 'breakfast', freeCancellation: true, address: L('Seminyak city district', 'حي في بالي'), stars: 5, slug: 'seminyak-sunset-villas', location: { lat: -8.6913, lng: 115.1683 } },
     },
   };
   const flight: Booking = {
@@ -73,6 +74,13 @@ export function sampleBookings(iso: (offsetDays: number) => string): Booking[] {
   guide.cancelledAt = now;
   guide.refund = guide.total;
   guide.cancelReason = { code: 'plans' };
+  const past: Booking = {
+    code: 'SGDEMO08', kind: 'hotel', createdAt: now, title: L('Ubud Rice Terrace Retreat', 'ملاذ مدرجات الأرز في أوبود'), date: iso(-20), guest: guest(), method: 'ewallet', total: pastPrice.total,
+    detail: {
+      price: pastPrice, promo: '',
+      stay: { roomNos: roomNosFor('SGDEMO08', 1), checkIn: iso(-20), checkOut: iso(-17), nights: 3, rooms: [{ adults: 2, childAges: [] }], room: L('Superior Garden Room', 'غرفة حديقة سوبيريور', 'Kamar Taman Superior'), bed: L('2 single beds', 'سريران فرديان'), meal: 'breakfast', freeCancellation: true, address: L('Ubud, Bali', 'أوبود، بالي', 'Ubud, Bali'), stars: 4, slug: 'ubud-rice-terrace-retreat', location: { lat: -8.5069, lng: 115.2625 } },
+    },
+  };
   return [
     hotel,
     flight,
@@ -81,5 +89,6 @@ export function sampleBookings(iso: (offsetDays: number) => string): Booking[] {
     svc('SGDEMO05', 'taxi', L('Airport DPS → hotel', 'المطار DPS ← الفندق', 'Bandara DPS → hotel'), 14, 1, 210, L('Seminyak Sunset Villas · MPV (Toyota Innova or similar) · 10:10 · child seat', 'Seminyak Sunset Villas · ميني فان (تويوتا إينوفا أو مشابه) · 10:10 · مقعد أطفال', 'Seminyak Sunset Villas · MPV (Toyota Innova atau setara) · 10:10 · kursi anak'), 'qris'),
     svc('SGDEMO06', 'tour', L('Komodo Sailing Trip', 'رحلة إبحار كومودو', 'Pelayaran Komodo'), 45, 3, 560, L('3D2N · Boat, Meals, Guide, Tickets', '3 أيام · قارب، وجبات، مرشد، تذاكر', '3H2M · Kapal, Makan, Pemandu, Tiket'), 'installment'),
     guide,
+    past,
   ];
 }

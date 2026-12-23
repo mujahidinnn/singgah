@@ -13,6 +13,7 @@ export const routes: Routes = [
   { path: 'wishlist', loadComponent: () => import('./features/wishlist/wishlist') },
   { path: 'bookings', loadComponent: () => import('./features/bookings/bookings') },
   { path: 'bookings/:code', loadComponent: () => import('./features/bookings/booking-detail') },
+  { path: 'trips', loadComponent: () => import('./features/trips/trips') },
   { path: 'tracker', loadComponent: () => import('./features/tracker/tracker') },
   { path: 'checkout', loadComponent: () => import('./features/checkout/checkout') },
   { path: '**', loadComponent: () => import('./features/not-found/not-found'), data: { notFound: true } },

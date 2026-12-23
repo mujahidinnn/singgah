@@ -10,16 +10,18 @@ import { TranslationKey } from './core/services/translations';
 import { TranslatePipe } from './shared/pipes/translate.pipe';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Footer } from './shared/components/footer';
+import { CommandPalette } from './shared/components/command-palette';
 import { Header } from './shared/components/header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Footer, TranslatePipe],
+  imports: [RouterOutlet, CommandPalette, Header, Footer, TranslatePipe],
   template: `
     <button type="button" class="btn-primary sr-only z-50 focus:not-sr-only focus:fixed focus:start-2 focus:top-2" (click)="main.focus()">{{ 'skip' | t }}</button>
     <app-header />
     <main #main tabindex="-1" class="min-h-screen outline-none"><router-outlet /></main>
     <app-footer />
+    <app-command-palette />
   `,
 })
 export class App {
@@ -35,6 +37,7 @@ export class App {
     const route = computed(() => stripLang(url()).split(/[?#]/)[0]);
     const page = computed(() => {
       const path = route();
+      if (path === '/trips') return i18n.x('My trips', 'رحلاتي', 'Perjalanan Saya');
       if (notFound()) return i18n.x('Page not found', 'الصفحة غير موجودة', 'Halaman tidak ditemukan');
       const slug = /^\/hotels\/(?!search)([^/]+)$/.exec(path)?.[1];
       const hotel = slug ? data.hotelBySlug(slug) : undefined;
@@ -69,7 +72,7 @@ export class App {
       const image = hotel ? `${SITE}/${hotel.images[0]}` : `${SITE}/og-image-${lang}.jpg`;
       const canonical = `${SITE}/${lang}${path === '/' ? '/' : path}`;
       const heading = `${page()} | ${i18n.t('brand')}`;
-      const privatePage = notFound() || path === '/checkout' || path.startsWith('/bookings') || path === '/wishlist';
+      const privatePage = notFound() || path === '/checkout' || path.startsWith('/bookings') || path === '/trips' || path === '/wishlist';
       meta.updateTag({ name: 'description', content: text });
       meta.updateTag({ name: 'robots', content: privatePage ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' });
       meta.updateTag({ property: 'og:title', content: heading });

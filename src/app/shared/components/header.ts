@@ -6,6 +6,7 @@ import { filter, map } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { BookingStore } from '../../core/services/booking-store.service';
 import { CURRENCIES, Currency, CurrencyService } from '../../core/services/currency.service';
+import { Palette } from '../../core/services/palette.service';
 import { I18nService, LANGS } from '../../core/services/i18n.service';
 import { TranslatePipe } from '../pipes/translate.pipe';
 import { Icon } from './icon';
@@ -26,6 +27,7 @@ export class Header {
   protected readonly i18n = inject(I18nService);
   protected readonly money = inject(CurrencyService);
   protected readonly store = inject(BookingStore);
+  protected readonly palette = inject(Palette);
   protected readonly currencies = CURRENCIES;
   protected readonly langs = LANGS;
   protected readonly primary = [

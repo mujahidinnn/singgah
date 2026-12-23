@@ -30,6 +30,7 @@
         <ng-container *ngTemplateOutlet="prefs" />
       </div>
     </details>
+    <button type="button" class="grid h-11 min-w-11 place-items-center rounded-xl hover:bg-brand-50" [attr.aria-label]="i18n.x('Search (Ctrl+K)', 'بحث (Ctrl+K)', 'Cari (Ctrl+K)')" (click)="palette.open.set(true)"><app-icon name="search" class="h-5 w-5" /></button>
     <a routerLink="/wishlist" class="relative grid h-11 min-w-11 place-items-center rounded-xl hover:bg-brand-50" [attr.aria-label]="'nav.wishlist' | t">
       <app-icon name="heart" class="h-5 w-5" [filled]="store.wishlist().length > 0" />
       @if (store.wishlist().length) { <span class="absolute end-1 top-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-4 text-white">{{ store.wishlist().length }}</span> }

@@ -26,6 +26,9 @@
     }
   </ul>
   <p class="text-xs font-bold" [class]="freeCancel() ? 'text-success' : 'text-slate-500'">{{ (freeCancel() ? 'freeCancellation' : 'nonRefundable') | t }}</p>
+  <label class="flex w-fit cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
+    <input type="checkbox" class="h-4 w-4 accent-brand" [checked]="comparing()" [disabled]="!comparing() && store.compare().length >= 3" (change)="store.toggleCompare(hotel().id)" />{{ i18n.x('Compare', 'قارن', 'Bandingkan') }}
+  </label>
 </div>
 
 <div class="flex shrink-0 flex-col justify-between gap-3 border-t border-slate-100 p-4 md:w-48 md:items-end md:border-s md:border-t-0 md:text-end">

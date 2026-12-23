@@ -9,7 +9,8 @@ import { load, save } from './storage';
 
 function withSamples(saved: Booking[]): Booking[] {
   const old = new Map(saved.map((b) => [b.code, b]));
-  const demo = sampleBookings(isoDate).map((s) => { const o = old.get(s.code); return o?.rescheduledFrom ? o : o?.cancelledAt ? { ...s, cancelledAt: o.cancelledAt, refund: o.refund, cancelReason: o.cancelReason } : s; });
+  const kept = (o?: Booking) => !!o && (!!o.rescheduledFrom || !!o.review || !!o.detail?.flights?.some((f) => f.checkedIn));
+  const demo = sampleBookings(isoDate).map((s) => { const o = old.get(s.code); return o && kept(o) ? o : o?.cancelledAt ? { ...s, cancelledAt: o.cancelledAt, refund: o.refund, cancelReason: o.cancelReason } : s; });
   return [...saved.filter((b) => !b.code.startsWith('SGDEMO')), ...demo];
 }
 
@@ -21,6 +22,9 @@ export function refundFor(b: Booking, today = isoDate()): number {
 
 export const PROMOS: Record<string, number> = { SINGGAH10: 0.1, SAVE15: 0.15, FLY12: 0.12, BALI20: 0.2, WEEKEND8: 0.08, FAMILY10: 0.1 };
 export const VAT = 0.11;
+export const POINT_VALUE = 0.05;
+export const POINT_CAP = 0.3;
+export const earnedPoints = (b: Booking, today = isoDate()) => (!b.cancelledAt && b.date < today ? Math.floor(b.total) : 0);
 export const PRICE_RANGE = { min: 0, max: 1500 };
 
 export const DEFAULT_FILTERS: HotelFilters = {
@@ -73,6 +77,7 @@ export class BookingStore {
   readonly promoCode = signal('');
   readonly user = signal((() => { const u = load<User | null>('user', null); return u?.phone ? u : null; })());
   readonly bookings = signal(withSamples(load<Booking[]>('sg.bookings', [])));
+  readonly compare = signal<string[]>([]);
   readonly wishlist = signal(load<string[]>('wishlist', []));
   readonly recent = signal(load<string[]>('recent', []));
 
@@ -138,6 +143,13 @@ export class BookingStore {
       .sort(by[this.flightSort()]);
   });
 
+  readonly usePoints = signal(false);
+  readonly pointsBalance = computed(() => {
+    const list = this.bookings();
+    return list.reduce((n, b) => n + earnedPoints(b), 0) - list.reduce((n, b) => n + (b.cancelledAt ? 0 : b.pointsUsed ?? 0), 0);
+  });
+  readonly pointsPending = computed(() => this.bookings().reduce((n, b) => n + (!b.cancelledAt && b.date >= isoDate() ? Math.floor(b.total) : 0), 0));
+
   readonly discountRate = computed(() => PROMOS[this.promoCode()] ?? 0);
 
   readonly priceSummary = computed<PriceSummary | null>(() => {
@@ -147,8 +159,11 @@ export class BookingStore {
     const units = s.kind === 'hotel' ? nightsBetween(s.stay) * s.stay.rooms.length : s.kind === 'flight' ? s.passengers : s.units;
     const subtotal = unitPrice * units;
     const discount = Math.round(subtotal * this.discountRate() * 100) / 100;
-    const taxes = Math.round((subtotal - discount) * VAT * 100) / 100;
-    return { units, unitPrice, subtotal, discount, taxes, total: subtotal - discount + taxes };
+    const base = subtotal - discount;
+    const points = this.usePoints() ? Math.min(this.pointsBalance(), Math.floor((base * POINT_CAP) / POINT_VALUE)) : 0;
+    const pointsDiscount = Math.round(points * POINT_VALUE * 100) / 100;
+    const taxes = Math.round((base - pointsDiscount) * VAT * 100) / 100;
+    return { units, unitPrice, subtotal, discount, taxes, total: base - pointsDiscount + taxes, ...(points && { points, pointsDiscount }) };
   });
 
   constructor() {
@@ -203,6 +218,10 @@ export class BookingStore {
     save('wishlist', this.wishlist());
   }
 
+  toggleCompare(hotelId: string): void {
+    this.compare.update((list) => (list.includes(hotelId) ? list.filter((id) => id !== hotelId) : list.length < 3 ? [...list, hotelId] : list));
+  }
+
   clearWishlist(): void {
     this.wishlist.set([]);
     save('wishlist', []);
@@ -234,10 +253,10 @@ export class BookingStore {
       createdAt: new Date().toISOString(),
       title: s.kind === 'hotel' ? s.hotel.name : s.kind === 'service' ? s.title : sameText(s.itinerary.segments.map((x) => `${x.from} → ${x.to}`).join(', ')),
       date: s.kind === 'hotel' ? s.stay.checkIn : s.kind === 'service' ? s.date : s.itinerary.segments[0].date,
-      guest, method, total: price.total,
+      guest, method, total: price.total, ...(price.points && { pointsUsed: price.points }),
       detail: {
         price, promo: this.promoCode(),
-        ...(s.kind === 'hotel' && { stay: { roomNos: roomNosFor(code, s.stay.rooms.length), checkIn: s.stay.checkIn, checkOut: s.stay.checkOut, nights: nightsBetween(s.stay), rooms: s.stay.rooms, room: s.room.name, bed: s.room.bed, meal: s.rate.meal, freeCancellation: s.rate.freeCancellation, address: s.hotel.address, stars: s.hotel.stars } }),
+        ...(s.kind === 'hotel' && { stay: { roomNos: roomNosFor(code, s.stay.rooms.length), checkIn: s.stay.checkIn, checkOut: s.stay.checkOut, nights: nightsBetween(s.stay), rooms: s.stay.rooms, room: s.room.name, bed: s.room.bed, meal: s.rate.meal, freeCancellation: s.rate.freeCancellation, address: s.hotel.address, stars: s.hotel.stars, slug: s.hotel.slug, location: s.hotel.location } }),
         ...(s.kind === 'flight' && {
           passengers: s.passengers,
           flights: s.itinerary.segments.map((x, i) => ({ airline: x.airline, durationMin: x.durationMin, ...legExtras(code, i, x.from, x.departure, s.passengers), number: x.number, from: x.from, to: x.to, date: x.date, departure: x.departure, arrival: x.arrival, cabin: x.cabin, baggageKg: x.baggageKg, stops: x.stops.length, refundable: x.refundable })),
@@ -250,6 +269,7 @@ export class BookingStore {
     this.selection.set(null);
     save('sg.selection', null);
     this.promoCode.set('');
+    this.usePoints.set(false);
     return booking;
   }
 
@@ -272,6 +292,25 @@ export class BookingStore {
     this.bookings.update((list) => list.map((x) => (x.code === code ? { ...x, date, detail, rescheduledFrom: b.date, rescheduleFee: fee } : x)));
     save('sg.bookings', this.bookings());
     return fee;
+  }
+
+  checkIn(code: string, leg: number, seats: string[]): boolean {
+    const b = this.bookings().find((x) => x.code === code);
+    const f = b?.detail?.flights?.[leg];
+    if (!b || !f || b.cancelledAt || b.date < isoDate() || seats.length !== (b.detail?.passengers ?? 1)) return false;
+    const flights = b.detail!.flights!.map((x, i) => (i === leg ? { ...x, seats, checkedIn: true } : x));
+    this.bookings.update((list) => list.map((x) => (x.code === code ? { ...x, detail: { ...x.detail!, flights } } : x)));
+    save('sg.bookings', this.bookings());
+    return true;
+  }
+
+  review(code: string, rating: number, text: string): boolean {
+    const b = this.bookings().find((x) => x.code === code);
+    if (!b || b.cancelledAt || b.date >= isoDate() || b.review || rating < 1 || rating > 5) return false;
+    const review = { rating, ...(text.trim() && { text: text.trim().slice(0, 300) }), at: new Date().toISOString() };
+    this.bookings.update((list) => list.map((x) => (x.code === code ? { ...x, review } : x)));
+    save('sg.bookings', this.bookings());
+    return true;
   }
 
   refresh(): void {

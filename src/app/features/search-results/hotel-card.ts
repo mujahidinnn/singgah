@@ -23,6 +23,7 @@ export class HotelCard {
   protected readonly store = inject(BookingStore);
   readonly hotel = input.required<Hotel>();
   protected readonly photo = signal(0);
+  protected readonly comparing = computed(() => this.store.compare().includes(this.hotel().id));
   protected readonly saved = computed(() => this.store.wishlist().includes(this.hotel().id));
   private readonly rates = computed(() => matchingRates(this.hotel(), this.store.filters()));
   protected readonly price = computed(() => Math.min(...this.rates().map((r) => r.price)));

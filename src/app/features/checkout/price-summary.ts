@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { BookingStore, nightsBetween } from '../../core/services/booking-store.service';
+import { BookingStore, POINT_VALUE, nightsBetween } from '../../core/services/booking-store.service';
 import { CurrencyService } from '../../core/services/currency.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { CurrencyConvertPipe } from '../../shared/pipes/currency-convert.pipe';
@@ -56,6 +56,9 @@ import { DateFormatPipe } from '../../shared/pipes/date-format.pipe';
           @if (p.discount) {
             <p class="flex justify-between font-bold text-success"><span>{{ 'summary.discount' | t: { code: store.promoCode() } }}</span><bdi>−{{ p.discount | price }}</bdi></p>
           }
+          @if (p.pointsDiscount) {
+            <p class="flex justify-between font-bold text-success"><span>{{ i18n.x('Points', 'النقاط', 'Poin') }} ({{ p.points }})</span><bdi>−{{ p.pointsDiscount | price }}</bdi></p>
+          }
           <p class="flex justify-between"><span class="text-slate-500">{{ 'summary.taxes' | t }}</span><bdi>{{ p.taxes | price }}</bdi></p>
         </div>
 
@@ -65,6 +68,13 @@ import { DateFormatPipe } from '../../shared/pipes/date-format.pipe';
         </form>
         @if (invalid()) { <p class="text-xs font-bold text-red-600" role="alert">{{ 'promo.invalid' | t }}</p> }
         @else if (store.promoCode()) { <p class="text-xs font-bold text-success" role="status">{{ 'promo.applied' | t: { code: store.promoCode() } }}</p> }
+
+        @if (store.pointsBalance() > 0) {
+          <label class="flex cursor-pointer items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs">
+            <input type="checkbox" class="mt-0.5 h-4 w-4 accent-brand" [checked]="store.usePoints()" (change)="store.usePoints.set($any($event.target).checked)" />
+            <span><b>{{ i18n.x('Use my points', 'استخدم نقاطي', 'Pakai poin saya') }}</b> · {{ store.pointsBalance() }} {{ i18n.x('points available', 'نقطة متاحة', 'poin tersedia') }}<br /><span class="text-slate-600">{{ i18n.x('Up to 30% of the price; 1 point = ', 'حتى 30% من السعر؛ كل نقطة = ', 'Maksimal 30% dari harga; 1 poin = ') }}<bdi>{{ pointValue | price }}</bdi></span></span>
+          </label>
+        }
 
         <p class="flex justify-between border-t border-slate-100 pt-3 text-lg font-extrabold"><span>{{ 'summary.total' | t }}</span><bdi data-testid="total">{{ p.total | price }}</bdi></p>
 
@@ -90,6 +100,7 @@ export class PriceSummaryCard {
   protected readonly store = inject(BookingStore);
   protected readonly i18n = inject(I18nService);
   protected readonly invalid = signal(false);
+  protected readonly pointValue = POINT_VALUE;
   protected readonly money = inject(CurrencyService);
   protected readonly people = signal(1);
   protected readonly nights = computed(() => {

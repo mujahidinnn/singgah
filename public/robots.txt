@@ -5,5 +5,7 @@ Disallow: /*/bookings
 Disallow: /*/wishlist
 Disallow: /checkout
 Disallow: /bookings
+Disallow: /*/trips
+Disallow: /trips
 
 Sitemap: https://singgah.mujahidin.my.id/sitemap.xml

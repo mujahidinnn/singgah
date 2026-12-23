@@ -17,6 +17,10 @@ import { KINDS, kindOf } from './kinds';
       <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8">
         <h1 class="text-3xl font-extrabold">{{ 'nav.bookings' | t }}</h1>
         <p class="mt-2 text-white/80">{{ i18n.x('Your trips and reservations in one place.', 'رحلاتك وحجوزاتك في مكان واحد.') }}</p>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <a routerLink="/trips" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand shadow-sm hover:bg-brand-50"><app-icon name="route" class="h-4 w-4" />{{ i18n.x('My trips timeline', 'جدول رحلاتي', 'Garis waktu perjalanan') }}</a>
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur" [attr.title]="i18n.x('Earned after the trip is completed. 1 point per 1 SAR spent.', 'تُكتسب بعد انتهاء الرحلة.', 'Didapat setelah perjalanan selesai. 1 poin per 1 SAR.')"><app-icon name="sparkles" class="h-4 w-4 text-gold" />{{ store.pointsBalance() }} {{ i18n.x('points', 'نقطة', 'poin') }}@if (store.pointsPending()) { <span class="font-normal text-white/70">· +{{ store.pointsPending() }} {{ i18n.x('pending', 'قيد الانتظار', 'menunggu') }}</span> }</span>
+        </div>
       </div>
     </section>
     <div class="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-8 py-8">

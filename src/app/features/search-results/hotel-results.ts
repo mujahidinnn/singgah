@@ -7,11 +7,12 @@ import { BookingStore } from '../../core/services/booking-store.service';
 import { SkeletonCard } from '../../shared/components/skeleton-card';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { FiltersSidebar } from './filters-sidebar';
+import { CompareBar } from './compare-dialog';
 import { HotelCard } from './hotel-card';
 import { SearchBar } from './search-bar';
 
 @Component({
-  imports: [Select, SearchBar, FiltersSidebar, HotelCard, SkeletonCard, TranslatePipe],
+  imports: [CompareBar, Select, SearchBar, FiltersSidebar, HotelCard, SkeletonCard, TranslatePipe],
   template: `
     <app-search-bar mode="hotels" />
     <div class="mx-auto grid max-w-[88rem] grid-cols-1 items-start gap-6 px-4 sm:px-6 lg:px-8 pt-6 lg:grid-cols-[17rem_1fr]">
@@ -46,6 +47,8 @@ import { SearchBar } from './search-bar';
         </div>
       </section>
     </div>
+
+    <app-compare />
 
     <dialog #sheet class="sheet">
       @if (sheetOpen) {

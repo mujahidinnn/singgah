@@ -31,14 +31,17 @@ npm run build             # ng build + scripts/lang-index.mjs
 
 | Area | Isi |
 |---|---|
-| Pencarian | Hotel (filter, peta, galeri), pesawat (pergi-pulang, multi-kota), sewa mobil, kereta, pelacak penerbangan |
+| Pencarian | Hotel (filter, peta, galeri, bandingkan sampai 3 hotel), pesawat (pergi-pulang, multi-kota), sewa mobil, kereta, pelacak penerbangan; palet pencarian global `Ctrl+K` |
 | Layanan | Taksi bandara/hotel `/transfers`, paket wisata `/tours`, pemandu `/guides` |
 | Checkout | Data tamu, QRIS / e-wallet / Virtual Account / kartu / cicilan, kode promo, PPN 11%, patungan + bagikan WhatsApp |
-| Pesanan Saya `/bookings` | Filter status dan jenis, warna per jenis, rekap alasan pembatalan |
-| Detail pesanan `/bookings/:code` | E-tiket dengan QR, rincian (kursi, kamar, gerbong, dll.), syarat & ketentuan, cetak A4, tambah ke kalender (.ics), bagikan, ubah jadwal (sekali), batalkan dengan alasan + refund |
+| Pesanan Saya `/bookings` | Filter status dan jenis, warna per jenis, rekap alasan pembatalan, saldo poin loyalitas |
+| Perjalanan Saya `/trips` | Garis waktu semua pesanan yang akan datang (check-in/out hotel, tiap penerbangan) dengan hitung mundur |
+| Detail pesanan `/bookings/:code` | E-tiket dengan QR, rincian (kursi, kamar, gerbong, dll.), syarat & ketentuan, cetak A4, tambah ke kalender (.ics), bagikan, ubah jadwal (sekali), batalkan dengan alasan + refund, peta lokasi hotel + rute, check-in online + pilih kursi + boarding pass ber-QR, ulasan setelah perjalanan selesai |
 | Lainnya | Favorit `/wishlist`, Baru dilihat, 3 bahasa (id, en, ar/RTL), mata uang, halaman 404 `noindex` |
 
-Pesanan contoh `SGDEMO01`–`SGDEMO07` (satu per jenis) selalu ada. Pesanan disimpan di `localStorage`, jadi rekap dan tautan hanya berlaku di browser yang sama. Nomor kursi, kamar, gerbong, sopir, dan plat disimulasikan dari kode pesanan.
+Pesanan contoh `SGDEMO01`–`SGDEMO08` (satu per jenis, plus satu hotel yang sudah selesai untuk ulasan dan poin) selalu ada. Pesanan disimpan di `localStorage`, jadi rekap dan tautan hanya berlaku di browser yang sama. Nomor kursi, kamar, gerbong, sopir, dan plat disimulasikan dari kode pesanan.
+
+Poin loyalitas: 1 poin per 1 SAR dari pesanan yang sudah selesai; di checkout 1 poin = 0,05 SAR dengan batas 30% dari harga.
 
 Kode promo: `SINGGAH10`, `SAVE15`, `FLY12`, `BALI20`, `WEEKEND8`, `FAMILY10`.
 

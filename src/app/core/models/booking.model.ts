@@ -69,6 +69,8 @@ export interface PriceSummary {
   discount: number;
   taxes: number;
   total: number;
+  points?: number;
+  pointsDiscount?: number;
 }
 
 export interface Guest {
@@ -86,8 +88,8 @@ export type PaymentMethod = 'card' | 'qris' | 'ewallet' | 'va' | 'installment';
 export interface User { phoneCode: string; phone: string }
 
 export interface BookingDetail {
-  stay?: { roomNos: string[]; checkIn: string; checkOut: string; nights: number; rooms: RoomGuests[]; room: Localized; bed: Localized; meal: MealPlan; freeCancellation: boolean; address: Localized; stars: number };
-  flights?: { airline: Airline; durationMin: number; terminal: string; gate: string; boarding: string; seats: string[]; number: string; from: string; to: string; date: string; departure: string; arrival: string; cabin: CabinClass; baggageKg: number; stops: number; refundable: boolean }[];
+  stay?: { roomNos: string[]; checkIn: string; checkOut: string; nights: number; rooms: RoomGuests[]; room: Localized; bed: Localized; meal: MealPlan; freeCancellation: boolean; address: Localized; stars: number; slug?: string; location?: { lat: number; lng: number } };
+  flights?: { airline: Airline; durationMin: number; terminal: string; gate: string; boarding: string; seats: string[]; number: string; from: string; to: string; date: string; departure: string; arrival: string; cabin: CabinClass; baggageKg: number; stops: number; refundable: boolean; checkedIn?: boolean }[];
   passengers?: number;
   service?: { detail: Localized; units: number; info?: [string, string][] };
   price: PriceSummary;
@@ -109,6 +111,8 @@ export interface Booking {
   refund?: number;
   rescheduledFrom?: string;
   rescheduleFee?: number;
+  review?: { rating: number; text?: string; at: string };
+  pointsUsed?: number;
 }
 
 export const REASONS: [code: string, en: string, ar: string, id: string][] = [

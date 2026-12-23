@@ -1,10 +1,14 @@
-import qrcode from 'qrcode-generator';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { Booking, PaymentMethod, REASONS } from '../../core/models/booking.model';
 import { KINDS, kindOf } from './kinds';
+import { qrPath } from '../../shared/qr';
+import { FlightCheckin } from './flight-checkin';
+import { BookingReview } from './booking-review';
+import { HotelMap } from '../../shared/components/hotel-map';
+import { MockDataService } from '../../core/services/mock-data.service';
 import { bookingIcs } from '../../core/services/booking-ics';
 import { AirlineLogo } from '../../shared/components/airline-logo';
 import { Logo } from '../../shared/components/logo';
@@ -66,7 +70,7 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
 
 @Component({
   selector: 'app-booking-detail',
-  imports: [RouterLink, AirlineLogo, Icon, Logo, CurrencyConvertPipe, TranslatePipe],
+  imports: [RouterLink, FlightCheckin, BookingReview, HotelMap, AirlineLogo, Icon, Logo, CurrencyConvertPipe, TranslatePipe],
   template: `
     <section class="bg-gradient-to-b from-white/0 to-black/25 pb-16 pt-8 text-white print:hidden" [class]="heroBg()">
       <div class="mx-auto max-w-4xl px-4 sm:px-6">
@@ -151,8 +155,29 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
                       <li class="flex items-center justify-between gap-2 text-xs"><span>{{ i18n.x('Passenger', 'المسافر', 'Penumpang') }} {{ $index + 1 }}{{ $index === 0 ? ' · ' + b.guest.firstName + ' ' + b.guest.lastName : '' }}</span><span class="rounded-md bg-brand-50 px-2 py-0.5 font-mono text-sm font-extrabold text-brand" dir="ltr">{{ i18n.x('Seat', 'المقعد', 'Kursi') }} {{ seat }}</span></li>
                     }
                   </ul>
+                  <app-flight-checkin [booking]="b" [leg]="$index" />
                 </div>
               }
+            </section>
+          }
+          @if (b.detail?.stay?.location; as loc) {
+            <section class="break-inside-avoid border-t border-slate-100 p-5 sm:p-6 print:hidden">
+              <h2 class="mb-3 flex items-center gap-2 font-extrabold"><app-icon name="map" class="h-5 w-5 text-brand" />{{ i18n.x('Location', 'الموقع', 'Lokasi') }}</h2>
+              <p class="mb-3 text-sm text-slate-600">{{ i18n.pick(b.detail?.stay?.address!) }}</p>
+              @if (mapHotel(); as h) {
+                @defer (on viewport) {
+                  <app-hotel-map class="h-64 sm:h-72" [pins]="[{ hotel: h, label: i18n.pick(h.name) }]" />
+                } @placeholder { <div class="h-64 rounded-2xl bg-slate-100 sm:h-72" aria-hidden="true"></div> }
+              }
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a class="btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50" target="_blank" rel="noopener noreferrer" [href]="'https://www.google.com/maps/dir/?api=1&destination=' + loc.lat + ',' + loc.lng">{{ i18n.x('Directions in Google Maps', 'الاتجاهات في خرائط جوجل', 'Rute di Google Maps') }}</a>
+              </div>
+            </section>
+          }
+          @if (b.review || (!b.cancelledAt && !upcoming)) {
+            <section class="break-inside-avoid border-t border-slate-100 p-5 sm:p-6 print:p-3">
+              <h2 class="mb-3 flex items-center gap-2 font-extrabold"><app-icon name="star" class="h-5 w-5 text-brand" />{{ i18n.x('Your review', 'تقييمك', 'Ulasan Anda') }}</h2>
+              <app-booking-review [booking]="b" />
             </section>
           }
           @if (b.detail?.price; as p) {
@@ -163,6 +188,9 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
                 <div class="flex justify-between gap-3"><dt class="text-slate-600">{{ i18n.x('Subtotal', 'المجموع الفرعي', 'Subtotal') }}</dt><dd><bdi>{{ p.subtotal | price }}</bdi></dd></div>
                 @if (p.discount) {
                   <div class="flex justify-between gap-3 text-emerald-700"><dt>{{ i18n.x('Promo', 'العرض', 'Promo') }} <span class="font-mono" dir="ltr">{{ b.detail?.promo }}</span></dt><dd>− <bdi>{{ p.discount | price }}</bdi></dd></div>
+                }
+                @if (p.pointsDiscount) {
+                  <div class="flex justify-between gap-3 text-emerald-700"><dt>{{ i18n.x('Points', 'النقاط', 'Poin') }} ({{ p.points }})</dt><dd>− <bdi>{{ p.pointsDiscount | price }}</bdi></dd></div>
                 }
                 <div class="flex justify-between gap-3"><dt class="text-slate-600">{{ i18n.x('VAT 11%', 'ضريبة القيمة المضافة 11%', 'PPN 11%') }}</dt><dd><bdi>{{ p.taxes | price }}</bdi></dd></div>
               </dl>
@@ -247,15 +275,7 @@ const RULES: Record<NonNullable<Booking['kind']>, Rule[]> = {
 export default class BookingDetail {
   protected readonly i18n = inject(I18nService);
   protected readonly today = isoDate();
-  protected readonly qr = computed(() => {
-    const q = qrcode(0, 'M');
-    q.addData(this.b()?.code ?? '');
-    q.make();
-    const n = q.getModuleCount();
-    let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-    return { box: `0 0 ${n} ${n}`, d };
-  });
+  protected readonly qr = computed(() => qrPath(this.b()?.code ?? ''));
   protected readonly rows = computed<[string, string][]>(() => {
     const x = this.i18n.x.bind(this.i18n);
     const d = this.b()?.detail;
@@ -360,6 +380,8 @@ export default class BookingDetail {
   protected readonly rules = (): [string, string, string][] => RULES[this.b()?.kind ?? 'hotel'].concat(COMMON);
   protected method = (m: PaymentMethod) => ({ card: this.i18n.x('Card', 'بطاقة'), qris: 'QRIS', ewallet: 'E-wallet', va: 'Virtual Account', installment: this.i18n.x('Installments', 'التقسيط') })[m];
   private readonly store = inject(BookingStore);
+  private readonly data = inject(MockDataService);
   private readonly code = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('code'))));
+  protected readonly mapHotel = computed(() => { const slug = this.b()?.detail?.stay?.slug; return slug ? this.data.hotelBySlug(slug) : undefined; });
   protected readonly b = computed(() => this.store.bookings().find((x) => x.code === this.code()));
 }

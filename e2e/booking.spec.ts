@@ -32,7 +32,7 @@ test('pesan paket wisata -> e-tiket -> batalkan dengan alasan -> rekap', async (
 test('filter daftar pesanan per jenis dan status', async ({ page }) => {
   await page.goto('/id/bookings');
   const cards = page.locator('main a[href*="/bookings/SGDEMO"]');
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await page.getByRole('button', { name: /^Kereta/ }).click();
   await expect(cards).toHaveCount(1);
   await page.getByRole('button', { name: /^Dibatalkan/ }).click();
@@ -53,4 +53,41 @@ test('URL ngawur menampilkan 404 noindex', async ({ page }) => {
   await page.goto('/en/tidak/ada');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
+});
+
+test('bandingkan hotel', async ({ page }) => {
+  await page.goto('/id/hotels/search');
+  const boxes = page.getByRole('checkbox', { name: 'Bandingkan' });
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await page.getByRole('button', { name: /^Bandingkan \(2\/3\)/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Bandingkan hotel' });
+  await expect(dialog.getByRole('table')).toBeVisible();
+  await expect(dialog.getByRole('columnheader')).toHaveCount(3);
+});
+
+test('check-in online lalu boarding pass', async ({ page }) => {
+  await page.goto('/id/bookings/SGDEMO02');
+  await page.getByRole('button', { name: /Check-in online/ }).first().click();
+  const free = page.locator('button[aria-label^="Kursi"]:not([disabled])');
+  await free.nth(0).click();
+  await free.nth(1).click();
+  await page.getByRole('button', { name: 'Konfirmasi check-in' }).click();
+  await expect(page.getByLabel(/^Boarding pass/)).toHaveCount(2);
+});
+
+test('ulasan untuk pesanan selesai', async ({ page }) => {
+  await page.goto('/id/bookings/SGDEMO08');
+  await page.getByText('★').nth(3).click();
+  await page.getByRole('button', { name: 'Kirim ulasan' }).click();
+  await expect(page.getByRole('img', { name: '4/5' })).toBeVisible();
+});
+
+test('garis waktu dan palet pencarian', async ({ page }) => {
+  await page.goto('/id/trips');
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('combobox').fill('kuta beach');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/id\/hotels\/kuta-beach-inn/);
 });
