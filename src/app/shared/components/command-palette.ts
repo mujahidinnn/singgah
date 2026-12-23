@@ -62,7 +62,7 @@ export class CommandPalette {
       nav('p-cars', x('Car rental', 'تأجير السيارات', 'Sewa mobil'), 'car', ['/car-rental']),
       nav('p-transfers', x('Airport & hotel rides', 'مشاوير المطار', 'Taksi bandara & hotel'), 'taxi', ['/transfers']),
       nav('p-tours', x('Tours', 'الرحلات السياحية', 'Paket wisata'), 'palm', ['/tours']),
-      nav('p-guides', x('Local guides', 'مرشدون محليون', 'Pemandu wisata'), 'compass', ['/guides']),
+      nav('p-guides', x('Local guides', 'مرشدون محليون', 'Pemandu wisata'), 'guide', ['/guides']),
       nav('p-tracker', x('Flight tracker', 'تتبع الرحلات', 'Lacak penerbangan'), 'route', ['/tracker']),
       nav('p-bookings', x('My bookings', 'حجوزاتي', 'Pesanan Saya'), 'ticket', ['/bookings']),
       nav('p-trips', x('My trips', 'رحلاتي', 'Perjalanan Saya'), 'route', ['/trips']),

@@ -32,7 +32,7 @@ import { KINDS, kindOf } from './kinds';
             @for (x of r.rows; track x.code) {
               <li class="grid grid-cols-[minmax(0,13rem)_1fr_2rem] sm:grid-cols-[16rem_1fr_2rem] items-center gap-3 text-sm">
                 <span>{{ i18n.x(x.en, x.ar, x.id) }}</span>
-                <span class="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><span class="block h-full rounded-full bg-red-500" [style.width.%]="x.pct"></span></span>
+                <span class="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true"><span class="block h-full rounded-full bg-slate-500" [style.width.%]="x.pct"></span></span>
                 <span class="text-end font-bold">{{ x.n }}</span>
               </li>
             }
@@ -60,7 +60,7 @@ import { KINDS, kindOf } from './kinds';
       @let d = i18n.dateParts(b.date);
       @let upcoming = b.date >= today;
       <li><a [routerLink]="['/bookings', b.code]" class="flex overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-        <div class="relative flex w-20 shrink-0 sm:w-24 flex-col items-center justify-center gap-0.5 px-2 py-4 text-white" [class]="b.cancelledAt ? 'bg-slate-600' : style(b).bg">
+        <div class="relative flex w-20 shrink-0 sm:w-24 flex-col items-center justify-center gap-0.5 px-2 py-4 text-white" [class]="b.cancelledAt ? 'bg-slate-500' : style(b).bg">
           <span class="text-sm">{{ d.month }}</span>
           <span class="text-4xl font-extrabold leading-none">{{ d.day }}</span>
           <span class="text-xs">{{ d.year }}</span>

@@ -40,7 +40,7 @@ export class Header {
     { key: 'nav.transfers', route: '/transfers', icon: 'taxi', en: 'Airport and hotel rides', ar: 'مشاوير المطار والفندق', id: 'Antar bandara dan hotel' },
     { key: 'nav.cars', route: '/car-rental', icon: 'car', en: 'Self-drive or with driver', ar: 'بنفسك أو مع سائق', id: 'Lepas kunci atau dengan sopir' },
     { key: 'nav.tours', route: '/tours', icon: 'palm', en: 'Ready-made trips', ar: 'رحلات جاهزة', id: 'Perjalanan siap berangkat' },
-    { key: 'nav.guides', route: '/guides', icon: 'compass', en: 'Local guides by the day', ar: 'مرشدون محليون باليوم', id: 'Pemandu lokal per hari' },
+    { key: 'nav.guides', route: '/guides', icon: 'guide', en: 'Local guides by the day', ar: 'مرشدون محليون باليوم', id: 'Pemandu lokal per hari' },
     { key: 'nav.tracker', route: '/tracker', icon: 'route', en: 'Flight status live', ar: 'حالة الرحلات', id: 'Status penerbangan' },
   ] as const;
   protected readonly mobileLinks = [

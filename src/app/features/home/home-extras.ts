@@ -119,7 +119,7 @@ const REVIEWS: Review[] = [
   { name: 'Agus', text: { en: 'Clear cancellation rules and a confirmation email right away. Will book again.', ar: 'شروط إلغاء واضحة وبريد تأكيد فوري. سأحجز مجدداً.' }, date: { en: 'April 2026', ar: 'أبريل 2026' } },
   { name: 'Sari', text: { en: 'The app is quick and the price alerts saved me a good amount on my Dubai trip.', ar: 'التطبيق سريع وتنبيهات الأسعار وفّرت لي مبلغاً جيداً في رحلة دبي.' }, date: { en: 'February 2026', ar: 'فبراير 2026' } },
 ];
-const TINTS = ['bg-brand', 'bg-sky-600', 'bg-emerald-600', 'bg-rose-600', 'bg-amber-600'];
+const TINTS = ['bg-brand', 'bg-sky-700', 'bg-emerald-700', 'bg-violet-600', 'bg-amber-700'];
 
 @Component({
   selector: 'app-testimonials',

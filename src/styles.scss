@@ -24,7 +24,7 @@
 @layer components {
   .card { @apply rounded-2xl bg-white shadow-card; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold transition disabled:opacity-50; }
-  .btn-primary { @apply btn bg-accent text-white hover:bg-accent-dark; }
+  .btn-primary { @apply btn bg-accent text-slate-900 hover:bg-accent-dark; }
   .field { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand focus:ring-2 focus:ring-brand-100; }
   .field.ng-invalid.ng-touched { @apply border-red-500; }
   

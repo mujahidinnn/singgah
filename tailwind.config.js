@@ -4,7 +4,7 @@ module.exports = {
     extend: {
       colors: {
         brand: { 50: '#e6f6f6', 100: '#c5ebea', 500: '#14a3a0', DEFAULT: '#0a7a80', 700: '#08636a', 900: '#052f33' },
-        accent: { DEFAULT: '#cf430d', light: '#FB923C', dark: '#B23A0A' },
+        accent: { DEFAULT: '#f97316', light: '#fdba74', dark: '#ea580c', ink: '#9a3412' },
         success: { DEFAULT: '#047857', 50: '#ecfdf5' },
         gold: '#F59E0B',
         slate: { 500: '#596579' },

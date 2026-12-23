@@ -50,7 +50,7 @@
           @default {
             <ol class="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
               @for (amount of installments(); track $index) {
-                <li class="rounded-xl p-3" [class]="$index ? 'bg-slate-100' : 'bg-accent/10'">
+                <li class="rounded-xl p-3" [class]="$index ? 'bg-slate-100' : 'bg-brand-50'">
                   <p class="text-xs text-slate-500">@if ($index) { {{ 'installment.after' | t: { n: $index } }} } @else { {{ 'installment.today' | t }} }</p>
                   <p class="font-extrabold"><bdi>{{ amount | price }}</bdi></p>
                 </li>

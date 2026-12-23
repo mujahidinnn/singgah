@@ -67,7 +67,7 @@ const CHILD_SEAT = 5;
       <ul class="grid gap-4 pb-8">
         @for (v of vehicles; track v.id) {
           <li class="card grid gap-3 p-4 sm:grid-cols-[auto_1fr_auto] sm:items-center">
-            <app-icon name="car" class="hidden h-12 w-12 rounded-xl bg-brand-50 p-2 text-brand sm:block" />
+            <app-icon name="taxi" class="hidden h-12 w-12 rounded-xl bg-brand-50 p-2 text-brand sm:block" />
             <div>
               <h2 class="text-lg font-extrabold">{{ i18n.pick(v.name) }}</h2>
               <ul class="mt-2 flex flex-wrap gap-2 text-xs">
